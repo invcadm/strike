@@ -2,6 +2,7 @@ import fs from "node:fs";
 import {
   ComputeBudgetProgram,
   Connection,
+  Keypair,
   PublicKey,
   Transaction,
   TransactionInstruction,
@@ -193,21 +194,22 @@ export class Chain {
   }
 
   /** Send with retry. In dry-run mode, only prints the planned instructions. */
-  async send(label: string, ixs: TransactionInstruction[], cu = 400_000): Promise<string | null> {
+  async send(label: string, ixs: TransactionInstruction[], cu = 400_000, extraSigners: Keypair[] = []): Promise<string | null> {
     if (this.env.dryRun) {
       log.info(`[dry-run] ${label}: ${ixs.map((i) => describeIx(i)).join(" | ")}`);
       return null;
     }
+    const payer = extraSigners[0] ?? this.env.keeper;
     return withRetry(label, async (attempt) => {
       const conn = attempt >= 2 ? this.fallback : this.conn;
       const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
-      const tx = new Transaction({ feePayer: this.keeperKey, blockhash, lastValidBlockHeight });
+      const tx = new Transaction({ feePayer: payer.publicKey, blockhash, lastValidBlockHeight });
       tx.add(
         ComputeBudgetProgram.setComputeUnitLimit({ units: cu }),
         ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 10_000 }),
         ...ixs,
       );
-      tx.sign(this.env.keeper);
+      tx.sign(...(extraSigners.length ? extraSigners : [this.env.keeper]));
       const sig = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false, maxRetries: 3 });
       const res = await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
       if (res.value.err) throw new Error(`${label} failed: ${JSON.stringify(res.value.err)} ${sig}`);

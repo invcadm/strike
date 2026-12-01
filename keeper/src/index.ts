@@ -1,4 +1,6 @@
+import { ASSETS, DEFAULT_WINDOW, FAST_WINDOW } from "@strike/sdk";
 import { Chain } from "./chain";
+import { e2e } from "./e2e";
 import { loadEnv } from "./env";
 import { createSeries, monitor, observe, settle } from "./jobs";
 import { log } from "./log";
@@ -8,11 +10,13 @@ const USAGE = `strike keeper
   node keeper/dist/index.js [command] [--series daily|fast] [--assets SOL,ETH] [--seed 5000] [--dry-run]
 
 commands:
+  init      create the Strike Config once (admin = keeper; --series fast uses the 5-bucket window)
   run       (default) loop all jobs: create, observe (10s), settle (30s), monitor (60s)
   create    create the next series once
   observe   record observations once
   settle    settle eligible markets once
   status    print balances and markets
+  e2e       devnet fast cycle: create, seed, 2 burners trade, observe, settle, claim, assert
 
 env: RPC_URL, RPC_FALLBACK_URL, KEEPER_KEYPAIR, COLLATERAL_MINT, STRIKE_SERIES, STRIKE_ASSETS,
      STRIKE_SEED_USDC, STRIKE_IDL, DRY_RUN=1`;
@@ -48,6 +52,26 @@ async function main() {
   );
 
   switch (cmd) {
+    case "init": {
+      const w = env.series === "fast" ? FAST_WINDOW : DEFAULT_WINDOW;
+      if (await chain.exists(chain.ix.config)) {
+        log.info(`config already exists at ${chain.ix.config.toBase58()}`);
+        return;
+      }
+      const ix = await chain.ix.initConfig(chain.keeperKey, {
+        keeper: chain.keeperKey,
+        collateralMint: env.collateralMint,
+        allowedFeeds: env.assets.map((a) => ASSETS[a].feedId),
+        ...w,
+        maxConfBps: 50,
+        settleGraceSecs: 60,
+        fallbackDelaySecs: env.series === "fast" ? 3600 : 86_400,
+      });
+      await chain.send("init_config", [ix]);
+      return;
+    }
+    case "e2e":
+      return e2e(chain);
     case "create":
       return createSeries(chain);
     case "observe":
