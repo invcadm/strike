@@ -3,7 +3,7 @@
 Strike: Pyth settlement engine for pm-AMM (Solana devnet). Plan: `C:\Users\Dell\.opencode\plan\plan.md`. Day-1 findings: `docs/spikes.md`.
 
 ## Layout
-- `programs/strike/` Anchor 1.0 program (Rust). Pure logic in `src/logic.rs`, Pyth parser `src/pyth.rs`, hand-built pm-AMM CPIs `src/pm_amm.rs`.
+- `programs/strike/` Anchor 1.2.2 program (Rust). Pure logic in `src/logic.rs`, Pyth parser `src/pyth.rs`, hand-built pm-AMM CPIs `src/pm_amm.rs`.
 - `packages/strike-sdk/` TS: constants, PDAs, ladder/seed pricing, logic mirror of `logic.rs`, PriceUpdateV2 decoder.
 - `scripts/spikes/` CJS spike scripts (`require()` only: `@anchor-lang/core` is CJS).
 - `keeper/` Node keeper (TS → CJS via tsup): jobs in `src/jobs.ts`, pure planners in `src/plan.ts`/`src/schedule.ts`, devnet e2e in `src/e2e.ts`.
