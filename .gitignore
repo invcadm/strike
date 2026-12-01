@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.next/
+out/
+target/
+.anchor/
+test-ledger/
+*.log
+.env
+.env.*
+!.env.example
+.vercel/
+coverage/
+
+# keypairs (devnet only, never commit)
+*-wallet.json
+keys/
+!programs/strike/keypair.example.json
+
+.DS_Store
+Thumbs.db

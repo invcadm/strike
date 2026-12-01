@@ -1,0 +1,17 @@
+{
+  "name": "@strike/scripts",
+  "private": true,
+  "scripts": {
+    "quickstart": "node spikes/quickstart.cjs",
+    "spike:a3": "node spikes/a3-hermes.cjs",
+    "spike:a4": "node spikes/a4-slippage.cjs"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "^1.0.0",
+    "@pm-amm/sdk": "^0.2.0",
+    "@pythnetwork/hermes-client": "^2.0.0",
+    "@pythnetwork/pyth-solana-receiver": "^0.10.0",
+    "@solana/spl-token": "^0.4.0",
+    "@solana/web3.js": "^1.98.0"
+  }
+}

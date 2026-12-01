@@ -1,0 +1,6 @@
+packages:
+  - packages/*
+  - keeper
+  - app
+  - scripts
+  - tests
