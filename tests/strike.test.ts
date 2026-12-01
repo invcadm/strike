@@ -250,6 +250,31 @@ describe("strike program (LiteSVM, pm-AMM + Metaplex from devnet)", () => {
   });
 
   describe("config and adversarial", () => {
+    it("app decoder (app/src/lib/strike.ts) matches real on-chain StrikeMarket bytes", async () => {
+      const { decodeStrikeMarket } = await import("../app/src/lib/strike");
+      const m = await h.createMarket({ direction: 1 });
+      await h.fillBuckets(m.strikeMarket, m.args.tradingEndTs, [P(71), P(72), P(69), P(73)]);
+      h.warp(windowEnd(m.args.tradingEndTs, 120, 5) + 60);
+      h.ok([await h.ix.settle(m.pmMarket)], [h.keeper]);
+      const data = h.svm.getAccount(m.strikeMarket)!.data;
+      expect(data.length).toBe(8 + 1113);
+      const d = decodeStrikeMarket(data);
+      expect(d.pmMarket.equals(m.pmMarket)).toBe(true);
+      expect(d.marketId).toBe(m.args.marketId);
+      expect(d.strikePrice).toBe(STRIKE);
+      expect(d.strikeExpo).toBe(-8);
+      expect(d.direction).toBe(1);
+      expect(d.tradingEndTs).toBe(m.args.tradingEndTs);
+      expect([d.bucketSecs, d.bucketCount, d.minFilled, d.maxConfBps]).toEqual([120, 5, 4, 50]);
+      expect(d.prices.slice(0, 5)).toEqual([P(71), P(72), P(69), P(73), 0n]);
+      expect(d.publishTimes[2]).toBe(m.args.tradingEndTs + 2 * 120 + 5);
+      expect(d.filledMask).toBe(0b1111n);
+      expect(d.status).toBe(1);
+      expect(d.settlePrice).toBe(P(71));
+      expect(d.winningSide).toBe(1);
+      expect(d.settledAt).toBe(h.now());
+    });
+
     it("config change does not alter a live market (case 10)", async () => {
       const m = await h.createMarket();
       h.ok(
