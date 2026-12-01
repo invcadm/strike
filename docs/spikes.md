@@ -66,6 +66,8 @@ Model: the first deposit `W` sets `L_eff0 = W / max(cX, cY)` at seed price `p`. 
 
 Full table: `node scripts/spikes/a4-slippage.cjs --md`.
 
+**Quoting caveat (found while building the app):** every pm-AMM swap first runs `accrue`, which scales both stored reserves by `L_eff(now) / L_eff(last_accrual_ts)`. The SDK-doc recipe (stored reserves + `L_eff(now)`) skips that step and overstates output on pools that have not traded recently. In one simulated devnet buy it gave 31.98 YES where the chain gives 14.74. The app quotes with the rescale (`app/src/lib/quote.ts`, within 0.2% of `simulateTransaction`). The table above assumes a freshly accrued pool, so it is unaffected. The keeper's top-up sizing must use the rescaled reserves.
+
 ### Decision
 
 - Seed **20,000 mUSDC per strike** for daily markets. 1,000 is unusable for $500 payouts. 5,000 is OK for about $100.
