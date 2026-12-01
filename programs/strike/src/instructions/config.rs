@@ -67,7 +67,7 @@ pub fn apply_params(config: &mut Config, p: &ConfigParams) -> Result<()> {
     Ok(())
 }
 
-pub fn init_config(ctx: Context<InitConfig>, params: ConfigParams) -> Result<()> {
+pub fn init_config_handler(ctx: Context<InitConfig>, params: ConfigParams) -> Result<()> {
     let config = &mut ctx.accounts.config;
     config.admin = ctx.accounts.admin.key();
     config.paused = false;
@@ -75,16 +75,16 @@ pub fn init_config(ctx: Context<InitConfig>, params: ConfigParams) -> Result<()>
     apply_params(config, &params)
 }
 
-pub fn update_config(ctx: Context<UpdateConfig>, params: ConfigParams) -> Result<()> {
+pub fn update_config_handler(ctx: Context<UpdateConfig>, params: ConfigParams) -> Result<()> {
     apply_params(&mut ctx.accounts.config, &params)
 }
 
-pub fn set_paused(ctx: Context<UpdateConfig>, paused: bool) -> Result<()> {
+pub fn set_paused_handler(ctx: Context<UpdateConfig>, paused: bool) -> Result<()> {
     ctx.accounts.config.paused = paused;
     Ok(())
 }
 
-pub fn set_admin(ctx: Context<UpdateConfig>, new_admin: Pubkey) -> Result<()> {
+pub fn set_admin_handler(ctx: Context<UpdateConfig>, new_admin: Pubkey) -> Result<()> {
     ctx.accounts.config.admin = new_admin;
     Ok(())
 }

@@ -4,8 +4,8 @@ Status legend: ✅ answered · ⏳ blocked/in progress · ❌ assumption false
 
 | ID | Status | Result |
 |---|---|---|
-| A1 | ⏳ | Code written (Plan A). Blocked on toolchain + devnet SOL. Static analysis below says it should work. |
-| A2 | ⏳ | Depth fits on paper (Strike → pm-AMM → Metaplex → System = 4 levels). Measure CU once deployed. |
+| A1 | ✅ | **Plan A works.** Strike's `["authority"]` PDA creates pm-AMM markets via CPI, becomes `market.authority`, and resolves them via CPI. Proven in LiteSVM against the devnet pm-AMM + Metaplex binaries (`tests/strike.test.ts`, 20/20). |
+| A2 | ✅ | `create_strike_market` uses **~150.7k CU** (Strike → pm-AMM → Metaplex → System). `settle` with resolve CPI uses ~22.4k CU. Both fit easily. |
 | A3 | ✅ (changed) | **Hermes now needs an API key.** Devnet push feeds work without one. Design changed, see below. |
 | A4 | ✅ | Need ~20k mUSDC per strike for a fair $500 fill. Depth decays as √(time left). |
 | A5 | ⏳ | Not started (stretch). |
@@ -80,7 +80,13 @@ Full table: `node scripts/spikes/a4-slippage.cjs --md`.
 - `resolve_market` only checks `market.authority == signer`. The PDA signs.
 - Swap fee: `creator_usdc` must be a token account with `owner == market.authority`. That is the authority PDA's ATA (`allowOwnerOffCurve`). `sweep_fees` moves it out.
 - CPI depth: Strike(1) → pm-AMM(2) → Metaplex(3) → System(4). This is within the limit.
-- Still to measure on devnet: compute units for `create_strike_market`. Plan B stays ready if it fails.
+- **Verified in LiteSVM** (2026-12-01): full cycle create → seed 20k → two traders buy YES/NO (1% creator fee lands in the PDA's ATA) → 5 buckets → settle (median, CPI resolve) → winner claims 1 mUSDC per token → admin `sweep_fees`.
+- Still to confirm on devnet: Anchor 1.2 `init` on an address that already holds lamports uses System `CreateAccountAllowPrefund` (ix 13). LiteSVM 0.8 rejects it. If devnet also lacks it, someone could block a market by pre-funding its predictable `StrikeMarket` PDA. Mitigation if needed: the keeper retries with a new salt, which gives a different market_id and PDA.
+
+## Toolchain notes
+
+- Anchor CLI/lang **1.2.2**, platform-tools **v1.57** (v1.51 can't build edition-2024 deps), `anchor build --arch v0` so the binary loads on any cluster and in LiteSVM.
+- LiteSVM's Linux napi binding aborts with `std::bad_alloc` on Node 22 (litesvm#171). Use **Node 24** in WSL (`~/node24`, already on PATH via `scripts/wsl.sh`).
 
 ## Environment notes
 

@@ -54,7 +54,7 @@ pub struct FallbackSettle<'info> {
 }
 
 /// Permissionless. Median of the filled buckets decides the outcome; resolves pm-AMM by CPI.
-pub fn settle(ctx: Context<Settle>) -> Result<()> {
+pub fn settle_handler(ctx: Context<Settle>) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
     let sm = &mut ctx.accounts.strike_market;
     require!(sm.status == STATUS_OPEN, StrikeError::AlreadySettled);
@@ -101,7 +101,7 @@ pub fn settle(ctx: Context<Settle>) -> Result<()> {
 
 /// Admin escape hatch, only when the oracle window failed to collect `min_filled`
 /// observations and `fallback_delay_secs` have passed since the window closed.
-pub fn fallback_settle(ctx: Context<FallbackSettle>, side: u8) -> Result<()> {
+pub fn fallback_settle_handler(ctx: Context<FallbackSettle>, side: u8) -> Result<()> {
     require!(side == SIDE_YES || side == SIDE_NO, StrikeError::InvalidSide);
     let now = Clock::get()?.unix_timestamp;
     let sm = &mut ctx.accounts.strike_market;

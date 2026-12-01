@@ -66,7 +66,7 @@ pub struct CreateStrikeMarket<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn handler(ctx: Context<CreateStrikeMarket>, args: CreateMarketArgs) -> Result<()> {
+pub fn create_strike_market_handler(ctx: Context<CreateStrikeMarket>, args: CreateMarketArgs) -> Result<()> {
     let config = &ctx.accounts.config;
     let now = Clock::get()?.unix_timestamp;
 

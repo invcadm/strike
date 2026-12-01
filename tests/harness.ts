@@ -44,6 +44,8 @@ export function loadStrikeIdl() {
   return JSON.parse(fs.readFileSync(p, "utf8"));
 }
 
+const trace = (s: string) => process.env.TRACE && fs.writeSync(2, `[trace] ${s}\n`);
+
 export class Harness {
   svm: LiteSVM;
   admin = Keypair.generate();
@@ -55,6 +57,7 @@ export class Harness {
   priceAccounts = 0;
 
   constructor() {
+    trace("new svm");
     this.svm = new LiteSVM();
     this.svm.addProgramFromFile(STRIKE_PROGRAM_ID, path.join(ROOT, "target", "deploy", "strike.so"));
     this.svm.addProgramFromFile(PM_AMM_PROGRAM_ID, path.join(ROOT, "tests", "fixtures", "pm_amm.so"));
@@ -62,15 +65,20 @@ export class Harness {
       TOKEN_METADATA_PROGRAM_ID,
       path.join(ROOT, "tests", "fixtures", "mpl_token_metadata.so"),
     );
+    trace("programs loaded");
     const conn = new Connection("http://127.0.0.1:1");
     const provider = new anchor.AnchorProvider(conn, new anchor.Wallet(this.admin), {});
     this.strikeProgram = new anchor.Program(loadStrikeIdl(), provider);
     this.ix = new StrikeIx(this.strikeProgram, BN);
     this.pm = PmAmmClient.readOnly(conn, PM_AMM_PROGRAM_ID, this.mint.publicKey);
 
+    trace("clients ready");
     for (const kp of [this.admin, this.keeper]) this.svm.airdrop(kp.publicKey, 100_000_000_000n);
+    trace("airdropped");
     this.warp(T0);
+    trace("warped");
     this.createMint();
+    trace("mint");
     this.createAta(PROTOCOL_DAO);
   }
 
@@ -86,6 +94,7 @@ export class Harness {
 
   // ---------- tx ----------
   send(ixs: TransactionInstruction[], signers: Keypair[], cu = 1_400_000): TxResult {
+    trace(`send ${ixs.length} ixs`);
     const tx = new Transaction();
     tx.recentBlockhash = this.svm.latestBlockhash();
     tx.feePayer = signers[0].publicKey;
@@ -104,12 +113,13 @@ export class Harness {
     return res;
   }
 
-  /** Expect failure; returns logs joined. Matches Anchor error names or raw substrings. */
+  /** Expect failure; returns logs joined. Matches Anchor error names or raw substrings (`a|b` = either). */
   fail(ixs: TransactionInstruction[], signers: Keypair[], expected: string): string {
     const res = this.send(ixs, signers);
     if (!(res instanceof FailedTransactionMetadata)) throw new Error(`expected failure "${expected}", tx succeeded`);
     const logs = res.meta().logs().join("\n");
-    if (!logs.includes(expected) && !res.toString().includes(expected)) {
+    const hit = expected.split("|").some((e) => logs.includes(e) || res.toString().includes(e));
+    if (!hit) {
       throw new Error(`expected "${expected}", got: ${res.toString()}\n${logs}`);
     }
     return logs;
@@ -192,7 +202,7 @@ export class Harness {
     o += 32;
     buf.writeBigInt64LE(p.price, o);
     o += 8;
-    buf.writeBigUInt64LE(p.conf ?? p.price / 5000n, o); // 0.02%
+    buf.writeBigUInt64LE(p.conf ?? (p.price < 0n ? -p.price : p.price) / 5000n, o); // 0.02%
     o += 8;
     buf.writeInt32LE(p.expo ?? -8, o);
     o += 4;
@@ -260,13 +270,13 @@ export class Harness {
   strikeMarket(addr: PublicKey) {
     const acc = this.svm.getAccount(addr);
     if (!acc) throw new Error("strike market missing");
-    return this.strikeProgram.coder.accounts.decode("StrikeMarket", Buffer.from(acc.data));
+    return this.strikeProgram.coder.accounts.decode("strikeMarket", Buffer.from(acc.data));
   }
 
   pmMarketState(addr: PublicKey) {
     const acc = this.svm.getAccount(addr);
     if (!acc) throw new Error("pm market missing");
-    return this.pm.program.coder.accounts.decode("Market", Buffer.from(acc.data));
+    return this.pm.program.coder.accounts.decode("market", Buffer.from(acc.data));
   }
 
   async observe(strikeMarket: PublicKey, bucket: number, priceUpdate: PublicKey) {

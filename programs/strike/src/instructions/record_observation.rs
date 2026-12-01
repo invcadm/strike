@@ -16,7 +16,7 @@ pub struct RecordObservation<'info> {
 
 /// Permissionless. Writes `bucket` if it is empty, or replaces it when the new update
 /// has an earlier publish_time (canonical rule: earliest update in the bucket wins).
-pub fn handler(ctx: Context<RecordObservation>, bucket: u8) -> Result<()> {
+pub fn record_observation_handler(ctx: Context<RecordObservation>, bucket: u8) -> Result<()> {
     let sm = &mut ctx.accounts.strike_market;
     require!(sm.status == STATUS_OPEN, StrikeError::AlreadySettled);
     require!(bucket < sm.bucket_count, StrikeError::BucketOutOfRange);

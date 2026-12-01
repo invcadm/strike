@@ -32,7 +32,7 @@ pub struct SweepFees<'info> {
     pub token_program: Program<'info, Token>,
 }
 
-pub fn handler(ctx: Context<SweepFees>, amount: u64) -> Result<()> {
+pub fn sweep_fees_handler(ctx: Context<SweepFees>, amount: u64) -> Result<()> {
     let bump = ctx.bumps.authority;
     let seeds: &[&[u8]] = &[AUTHORITY_SEED, &[bump]];
     token::transfer(
