@@ -4,3 +4,13 @@ packages:
   - app
   - scripts
   - tests
+
+# Rust/LiteSVM work runs in WSL against this same node_modules, so install linux binaries too.
+supportedArchitectures:
+  os:
+    - current
+    - linux
+  cpu:
+    - x64
+  libc:
+    - glibc

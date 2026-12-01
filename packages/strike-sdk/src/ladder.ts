@@ -71,6 +71,9 @@ export interface LadderParams {
   directions?: Direction[];
   sigma?: number;
   salt?: string;
+  tick?: number;
+  minFairP?: number;
+  maxFairP?: number;
 }
 
 /**
@@ -88,12 +91,12 @@ export function buildLadder(p: LadderParams): LadderEntry[] {
   for (const direction of directions) {
     for (const k of offsets) {
       const raw = direction === DIRECTION_BELOW ? p.spot * (1 - k) : p.spot * (1 + k);
-      const strike = roundToTick(raw, cfg.tick);
+      const strike = roundToTick(raw, p.tick ?? cfg.tick);
       const key = `${direction}:${strike}`;
       if (strike <= 0 || seen.has(key)) continue;
       seen.add(key);
       const fairP = fairProbability(p.spot, strike, sigma, secs, direction);
-      if (fairP < MIN_FAIR_P || fairP > MAX_FAIR_P) continue;
+      if (fairP < (p.minFairP ?? MIN_FAIR_P) || fairP > (p.maxFairP ?? MAX_FAIR_P)) continue;
       const strikeRaw = toFixedRaw(strike, cfg.expo);
       out.push({
         asset: p.asset,
