@@ -34,6 +34,19 @@ Free devnet SOL is hard to get headlessly (2026-12-02):
 
 `scripts/grab-sol.cjs` pulls from the Alchemy demo endpoint; automation `strike-devnet-sol-drip` runs it daily at 00:05 UTC.
 
+## Burner-wallet SOL drip
+
+The pm-AMM faucet returns `sol: 0`, so burners cannot pay fees. `POST /api/drip` on the app sends SOL from a dedicated hot wallet.
+
+| | |
+|---|---|
+| Drip wallet | `7qBc9LwtZ9ws3XJtbkQdw98hFzmMzUhuf9re3NdRpkMT` (key in `keys/drip.json`, gitignored; secret in Railway `SOL_DRIP_KEYPAIR`) |
+| Amount | 0.01 SOL per wallet (`SOL_DRIP_AMOUNT_SOL`) |
+| Guards | devnet-only RPC, skip if balance ≥ 0.008 SOL, require ≥ 1 mUSDC (proves the pm-AMM faucet ran), 12h per-wallet cooldown, 0.15 SOL/day cap (`SOL_DRIP_DAILY_CAP_SOL`) |
+| Test | `node scripts/test-drip.cjs` — creates a burner, claims the faucet, drips, asserts the balance rose, asserts the second request is refused |
+
+Verified end to end 2026-12-02: fresh browser burner received 1,000 mUSDC + 0.01 SOL and could sign.
+
 ## Market series
 
 Fast series (10-minute markets), created 2026-12-02 09:58 UTC, trading ends 10:10 UTC, window 10:10–10:40 UTC:

@@ -45,6 +45,8 @@ That resolution engine also gives perp traders something useful: a daily "SOL cl
 
 **Why "earliest update in the bucket" wins:** with a pull oracle the poster chooses which signed update to submit. A canonical rule removes that choice, and anyone can correct a cherry-picked post by submitting an earlier one. On devnet the keeper reads Pyth's sponsored push feeds directly, so this rule is mostly a safety net.
 
+**Burner wallets.** A visitor gets a wallet created in the browser and funded automatically. The pm-AMM faucet supplies 1,000 mUSDC, but it no longer sends SOL, and without SOL a wallet cannot pay fees. So the app also exposes `POST /api/drip`, which sends 0.01 SOL from a small hot wallet to wallets that already hold mUSDC. It is devnet-only, refuses wallets that already have SOL, rate-limits per wallet (12h) and per day (0.15 SOL), and falls back to a `faucet.solana.com` link when the budget is spent.
+
 **Every settled market has a proof page** (`/proof/<pm-market>`) listing each bucket: price, publish time, whether it was filled, the median, the verdict, and pm-AMM's own `winning_side` for comparison.
 
 ## Repository layout
@@ -100,6 +102,7 @@ bash scripts/deploy-devnet.sh
 - Settlement is a program CPI: `settle()` computes the median from on-chain bucket data and calls pm-AMM `resolve_market`. Nobody types in an outcome.
 - Observations come from Pyth's sponsored devnet push feeds, fully verified, decoded on-chain (`PriceUpdateV2`), with feed id, verification level, bucket membership and confidence all checked.
 - The keeper, SDK, tests and app in this repo are the ones running the demo.
+- A visitor's burner wallet is funded end to end: 1,000 mUSDC from the pm-AMM faucet plus 0.01 SOL from the app's own drip, so a stranger can trade without bringing funds.
 - Compute: creating a market ≈ 163k CU, settling ≈ 37k CU (measured in the integration suite).
 
 **Not real / not done**
