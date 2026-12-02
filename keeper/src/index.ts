@@ -7,7 +7,7 @@ import { log } from "./log";
 
 const USAGE = `strike keeper
 
-  node keeper/dist/index.js [command] [--series daily|fast] [--assets SOL,ETH] [--seed 5000] [--dry-run]
+  node keeper/dist/index.js [command] [--series daily|fast] [--assets SOL,ETH] [--seed 5000] [--dry-run] [--no-create]
 
 commands:
   init      create the Strike Config once (admin = keeper; --series fast uses the 5-bucket window)
@@ -83,7 +83,8 @@ async function main() {
     case "status":
       return monitor(chain);
     case "run":
-      every("create", env.createEveryMs, () => createSeries(chain));
+      if (env.createEnabled) every("create", env.createEveryMs, () => createSeries(chain));
+      else log.info("create job disabled (--no-create)");
       every("observe", env.observeEveryMs, () => observe(chain));
       every("settle", env.settleEveryMs, () => settle(chain));
       every("monitor", env.monitorEveryMs, () => monitor(chain));

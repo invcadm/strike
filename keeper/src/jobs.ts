@@ -71,7 +71,7 @@ async function seedIfEmpty(chain: Chain, pmMarket: import("@solana/web3.js").Pub
     market: pmMarket,
     amount: new BN(Math.round(chain.env.seedUsdc * 1e6)),
   });
-  await chain.send(`seed ${chain.env.seedUsdc} mUSDC -> ${name}`, [ix]);
+  await chain.send(`seed ${chain.env.seedUsdc} mUSDC -> ${name}`, [ix], 1_400_000);
 }
 
 /** Record push-feed updates into open observation windows. */
