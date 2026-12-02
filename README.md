@@ -102,7 +102,7 @@ bash scripts/deploy-devnet.sh
 
 | What | Where |
 |---|---|
-| Settled markets (audit: 2 passed, 0 failed) | `docs/proofs.md` |
+| Settled markets (audit: 3 passed, 0 failed, one settled by the hosted keeper with no manual steps) | `docs/proofs.md` |
 | Live proof page | `https://hackathon-production-c05175ae.up.railway.app/proof/FznLZmpHLMwcpqQtmRj9aYNXKdupd4AXugdRvbv2ZLpk` |
 | Real UI buy (10 mUSDC → 88.75 YES) | tx `5iFRRTNx3ie4CtjcHZ327aDawRRdMRsAkSrgLfAyYqNCkzXSoa` |
 | Metrics snapshot | `docs/metrics.md` |
