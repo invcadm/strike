@@ -13,6 +13,19 @@ That resolution engine also gives perp traders something useful: a daily "SOL cl
 
 > Devnet only. Test money. Strike pays a fixed amount if a price condition holds at a stated time — it is **not insurance**, and it does not reimburse losses. It does not track intraday wicks.
 
+## Try it (60 seconds, no wallet needed)
+
+1. Open https://hackathon-production-c05175ae.up.railway.app — a burner wallet is created and funded (1,000 test mUSDC + a SOL top-up for fees).
+2. **Markets** → pick today's strike → buy 10 mUSDC of YES. That is a real pm-AMM swap; the fee goes to the Strike program's token account.
+3. **Proof** on any settled market: every bucket, its Pyth price and publish time, the median, the verdict, and pm-AMM's own result side by side.
+4. **Stats**: liquidity, open interest and creator fees read straight from chain accounts.
+
+Verify a settlement yourself, without the app:
+
+```bash
+node scripts/verify-settlement.cjs   # recomputes every verdict from on-chain buckets
+```
+
 ## The two users
 
 **Perp trader.** "Your SOL long liquidates at $72. Pay $12 → get $500 if SOL's settlement median closes below $72 at 20:00 UTC." Buy YES on the strike just above the liquidation price.
