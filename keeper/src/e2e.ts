@@ -65,9 +65,17 @@ export async function e2e(chain: Chain): Promise<void> {
       name: entry.name,
     }),
   ]);
-  await chain.send("e2e seed", [
-    await chain.pm.ix.depositLiquidity({ signer: chain.keeperKey, market: pmMarket, amount: new BN(env.seedUsdc * 1e6) }),
-  ]);
+  await chain.send(
+    "e2e seed",
+    [
+      await chain.pm.ix.depositLiquidity({
+        signer: chain.keeperKey,
+        market: pmMarket,
+        amount: new BN(env.seedUsdc * 1e6),
+      }),
+    ],
+    1_400_000,
+  );
 
   const a = Keypair.generate();
   const b = Keypair.generate();
