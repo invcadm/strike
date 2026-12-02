@@ -36,6 +36,14 @@ Both settled by the keeper's `settle()` calling pm-AMM `resolve_market` by CPI. 
 - quote: 88.75 YES at 0.1127 mUSDC/token, 2% fee included, implied 9.7% → 12.5%
 - balance after: 990.00 mUSDC
 
+## Unattended runs
+
+| Run | Date | Mode | Result |
+|---|---|---|---|
+| 1 | 2026-12-02 10:10–10:40 UTC | fast series, keeper observing on a workstation | settled NO (2 markets), verified |
+| 2 | 2026-12-02 20:00–20:30 UTC | daily series, keeper on Railway | pending |
+| 3 | blocked 2026-12-02: needs ~0.07 devnet SOL (keeper 0.017) | `keeper e2e --series fast` | after the 00:05 UTC SOL drip |
+
 ## Live daily series
 
 | Market | Trading ends | Window | pm-AMM market |

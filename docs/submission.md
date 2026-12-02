@@ -10,6 +10,7 @@ Paste-ready answers. Last updated 2026-12-02.
 - **Technical video:** _TODO_
 - **Program (devnet):** `7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC`
 - **Proof page:** https://hackathon-production-c05175ae.up.railway.app/proof/FznLZmpHLMwcpqQtmRj9aYNXKdupd4AXugdRvbv2ZLpk
+- **Screenshots:** `docs/screenshots/` (home, markets, trade, proof, hedge, stats) — captured 2026-12-02 against the live app
 - **Settled markets:** `docs/proofs.md`
 - **Metrics:** `docs/metrics.md`
 
