@@ -21,6 +21,7 @@ export interface PmMarketState {
   authority: PublicKey;
   yesMint: PublicKey;
   noMint: PublicKey;
+  vault: PublicKey;
   startTs: number;
   endTs: number;
   lastAccrualTs: number;
@@ -40,6 +41,7 @@ export function toPmState(address: PublicKey, m: MarketAccount, fetchedAt = Date
     authority: m.authority,
     yesMint: m.yesMint,
     noMint: m.noMint,
+    vault: m.vault,
     startTs: m.startTs.toNumber(),
     endTs: m.endTs.toNumber(),
     lastAccrualTs: m.lastAccrualTs.toNumber(),
