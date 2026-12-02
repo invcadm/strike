@@ -4,6 +4,7 @@ Live on Solana devnet, 2026-12-02. Test money only.
 
 | | |
 |---|---|
+| Web app | https://hackathon-production-c05175ae.up.railway.app (Railway, Next.js, Docker) |
 | Strike program | `7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC` |
 | ProgramData | `4jwHHZXPMvRDaY6yqGxgKQEcJePQe2zazu8itGmTe1wj` (249,928 bytes, slim build) |
 | Upgrade authority | `F9kanpnEoV7yBvqnWyPPoPDZ9SX8G6N5EVqm8vjuTqpe` (keeper/admin) |

@@ -1,0 +1,11 @@
+.git
+node_modules
+**/node_modules
+.next
+**/.next
+target
+tests/fixtures
+keys
+docs
+*.log
+.env*
