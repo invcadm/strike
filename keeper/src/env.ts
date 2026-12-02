@@ -17,6 +17,8 @@ export interface KeeperEnv {
   /** Fast series market length in seconds. */
   fastDurationSecs: number;
   seedUsdc: number;
+  /** Max strikes created per series (SOL budget). */
+  maxStrikes: number;
   /** Lamports moved to the Strike authority PDA per market (rent for pm-AMM accounts). */
   authorityTopUpLamports: number;
   dryRun: boolean;
@@ -28,8 +30,28 @@ export interface KeeperEnv {
   idlPath: string;
 }
 
-function loadKeypair(p: string): Keypair {
+/** Accepts a keypair file path, an inline JSON array, or a base58 secret. */
+function loadKeypair(spec: string, root: string): Keypair {
+  const trimmed = spec.trim();
+  if (trimmed.startsWith("[")) {
+    return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(trimmed)));
+  }
+  if (!trimmed.includes("/") && !trimmed.includes("\\") && trimmed.length > 80) {
+    // base58 secret
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const bs58 = require("bs58");
+    const decode = bs58.decode ?? bs58.default.decode;
+    return Keypair.fromSecretKey(decode(trimmed));
+  }
+  const p = path.isAbsolute(trimmed) ? trimmed : path.join(root, trimmed);
   return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(p, "utf8"))));
+}
+
+function resolveIdl(root: string, env: NodeJS.ProcessEnv): string {
+  if (env.STRIKE_IDL) return env.STRIKE_IDL;
+  const preferred = path.join(root, "idl", "strike.json");
+  if (fs.existsSync(preferred)) return preferred;
+  return path.join(root, "target", "idl", "strike.json");
 }
 
 export function loadEnv(argv = process.argv.slice(2), env = process.env): KeeperEnv {
@@ -43,20 +65,21 @@ export function loadEnv(argv = process.argv.slice(2), env = process.env): Keeper
   return {
     rpcUrl: env.RPC_URL ?? "https://api.devnet.solana.com",
     rpcFallbackUrl: env.RPC_FALLBACK_URL ?? "https://api.devnet.solana.com",
-    keeper: loadKeypair(env.KEEPER_KEYPAIR ?? path.join(root, "keys", "keeper.json")),
+    keeper: loadKeypair(env.KEEPER_KEYPAIR_JSON ?? env.KEEPER_KEYPAIR ?? path.join(root, "keys", "keeper.json"), root),
     collateralMint: new PublicKey(env.COLLATERAL_MINT ?? DEVNET_MUSDC_MINT.toBase58()),
     assets: (opt("assets") ?? env.STRIKE_ASSETS ?? "SOL").split(",") as Asset[],
     series,
     dailyHourUtc: Number(env.STRIKE_DAILY_HOUR_UTC ?? 20),
     fastDurationSecs: Number(env.STRIKE_FAST_SECS ?? 600),
     seedUsdc: Number(opt("seed") ?? env.STRIKE_SEED_USDC ?? (series === "fast" ? 200 : 5000)),
+    maxStrikes: Number(env.STRIKE_MAX_STRIKES ?? 4),
     authorityTopUpLamports: Number(env.STRIKE_AUTHORITY_TOPUP ?? 60_000_000),
     dryRun: flag("dry-run") || env.DRY_RUN === "1",
     observeEveryMs: 10_000,
     settleEveryMs: 30_000,
     monitorEveryMs: 60_000,
     createEveryMs: series === "fast" ? 60_000 : 300_000,
-  createEnabled: !flag("no-create"),
-    idlPath: env.STRIKE_IDL ?? path.join(root, "target", "idl", "strike.json"),
+    createEnabled: !flag("no-create"),
+    idlPath: resolveIdl(root, env),
   };
 }

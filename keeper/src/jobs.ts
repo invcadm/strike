@@ -29,6 +29,18 @@ export async function createSeries(chain: Chain): Promise<void> {
       continue;
     }
     const ladder = planLadder(env.series, asset, spot.price, now, endTs);
+    if (ladder.length > env.maxStrikes) {
+      log.info(`createSeries: ${asset} ${ladder.length} strikes planned, creating ${env.maxStrikes} (SOL budget)`);
+      ladder.length = env.maxStrikes;
+    }
+    const need = 50_000_000 + ladder.length * (env.authorityTopUpLamports + 30_000_000);
+    const sol = await chain.conn.getBalance(chain.keeperKey);
+    if (sol < need) {
+      log.warn(
+        `createSeries: skipping ${asset}, need ~${(need / 1e9).toFixed(3)} SOL (rent+fees), have ${(sol / 1e9).toFixed(3)}`,
+      );
+      continue;
+    }
     log.info(`createSeries: ${asset} spot=${spot.price.toFixed(4)} end=${new Date(endTs * 1000).toISOString()} strikes=${ladder.map((e) => e.strike).join(",") || "none"}`);
     for (const e of ladder) {
       const pmMarket = chain.ix.pmMarket(e.marketId);
