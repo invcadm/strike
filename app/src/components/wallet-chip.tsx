@@ -96,15 +96,37 @@ export function WalletChip() {
             </div>
           </dl>
 
-          {w.status === "funding" ? <p className="text-xs text-muted">Asking the pm-AMM faucet for 1,000 mUSDC + 0.02 SOL…</p> : null}
+{w.status === "funding" ? <p className="text-xs text-muted">Asking the pm-AMM faucet for 1,000 test mUSDC.</p> : null}
           {w.error ? <p className="text-xs text-bad">{w.error}</p> : null}
+          {w.dripStatus === "requesting" ? (
+            <p className="text-xs text-muted">Sending test SOL so you can pay transaction fees...</p>
+          ) : null}
+          {w.dripStatus === "done" ? <p className="text-xs text-ok">Test SOL received. You can trade.</p> : null}
           {w.balances && w.balances.sol < 0.003 && w.status !== "funding" ? (
             <p className="text-xs text-amber">
-              Low on devnet SOL for fees. Copy the address and get some at{" "}
-              <a href="https://faucet.solana.com" target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                faucet.solana.com
-              </a>
-              .
+              Low on devnet SOL for fees.
+              {w.dripStatus === "failed" ? (
+                <>
+                  Top-up unavailable ({w.dripError}). Get SOL at{" "}
+                  <a href="https://faucet.solana.com" target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                    faucet.solana.com
+                  </a>
+                  .
+                </>
+              ) : (
+                <>
+                  Use the top-up button in this menu, or{" "}
+                  <a href="https://faucet.solana.com" target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                    faucet.solana.com
+                  </a>
+                  .
+                </>
+              )}
+              {w.dripStatus !== "requesting" ? (
+                <Button variant="ghost" className="mt-2 w-full px-2 py-1.5 text-xs" onClick={() => void w.requestSol()}>
+                  Get 0.02 test SOL
+                </Button>
+              ) : null}
             </p>
           ) : null}
 
