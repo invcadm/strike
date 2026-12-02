@@ -85,6 +85,24 @@ node keeper/dist/index.js e2e --series fast    # full cycle on devnet
 bash scripts/deploy-devnet.sh
 ```
 
+## Evidence
+
+| What | Where |
+|---|---|
+| Settled markets (audit: 2 passed, 0 failed) | `docs/proofs.md` |
+| Live proof page | `https://hackathon-production-c05175ae.up.railway.app/proof/FznLZmpHLMwcpqQtmRj9aYNXKdupd4AXugdRvbv2ZLpk` |
+| Real UI buy (10 mUSDC → 88.75 YES) | tx `5iFRRTNx3ie4CtjcHZ327aDawRRdMRsAkSrgLfAyYqNCkzXSoa` |
+| Metrics snapshot | `docs/metrics.md` |
+| Spike results (A1–A4) | `docs/spikes.md` |
+| Devnet addresses and ops notes | `docs/devnet.md` |
+
+Audit any settlement yourself:
+
+```bash
+node scripts/verify-settlement.cjs   # recompute median + verdict, compare with pm-AMM
+node scripts/metrics.cjs             # markets, liquidity, fees, holders
+```
+
 ## Test coverage
 
 | Suite | Count | What it covers |
