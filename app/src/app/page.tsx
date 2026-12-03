@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { LivePrice } from "@/components/live-price";
+import { Tilt } from "@/components/tilt";
 import { MarketCard, NO_MARKETS } from "@/components/market-card";
 import { useMarkets } from "@/components/providers";
 import { Empty, ErrorNote, Eyebrow, SectionHead, Skeleton, TickFrame } from "@/components/ui";
@@ -67,7 +68,7 @@ export default function Home() {
               get the same markets with a rule you can audit.
             </p>
             <div className="flex flex-wrap items-center gap-2.5">
-              <Link href="/hedge" className="inline-flex items-center rounded bg-amber px-5 py-3 text-sm font-medium text-ink transition hover:brightness-110">
+              <Link href="/hedge" className="depth inline-flex items-center rounded bg-amber px-5 py-3 text-sm font-medium text-ink transition hover:brightness-110">
                 Hedge my position
               </Link>
               <Link href="/markets" className="inline-flex items-center rounded border border-line-strong px-5 py-3 text-sm transition hover:border-amber hover:text-amber">
@@ -79,8 +80,9 @@ export default function Home() {
             </div>
           </div>
 
-          <TickFrame className="rounded border border-line bg-panel p-5">
-            <LivePrice />
+          <Tilt className="rounded">
+            <TickFrame className="rounded border border-line bg-panel p-5">
+              <LivePrice />
             <div className="mt-5 border-t border-line pt-3">
               <div className="flex items-center justify-between">
                 <Eyebrow>Open now</Eyebrow>
@@ -105,7 +107,8 @@ export default function Home() {
                 <p className="mt-2 text-sm text-muted">{NO_MARKETS}.</p>
               )}
             </div>
-          </TickFrame>
+            </TickFrame>
+          </Tilt>
         </div>
       </section>
 

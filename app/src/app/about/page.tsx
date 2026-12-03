@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IsoStack } from "@/components/iso-stack";
 import { Badge, Eyebrow, PageHead, Panel, SectionHead } from "@/components/ui";
 import { GITHUB_URL, IS_MAINNET } from "@/lib/config";
 
@@ -94,15 +95,21 @@ export default function AboutPage() {
         <SectionHead eyebrow="How it works" title="Trade, observe, median, settle.">
           The whole rule is four steps, and every input is on-chain.
         </SectionHead>
-        <ol className="grid gap-px overflow-hidden rounded border border-line bg-line md:grid-cols-4">
-          {STEPS.map((s) => (
-            <li key={s.n} className="space-y-3 bg-panel p-5">
-              <p className="num text-sm text-amber">{s.n}</p>
-              <p className="font-display text-lg font-medium">{s.t}</p>
-              <p className="text-sm leading-relaxed text-muted">{s.d}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="grid gap-8 lg:grid-cols-[1.35fr_0.65fr] lg:items-center">
+          <ol className="grid gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-2">
+            {STEPS.map((s) => (
+              <li key={s.n} className="space-y-3 bg-panel p-5">
+                <p className="num text-sm text-amber">{s.n}</p>
+                <p className="font-display text-lg font-medium">{s.t}</p>
+                <p className="text-sm leading-relaxed text-muted">{s.d}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="hidden lg:block">
+            <IsoStack />
+            <p className="eyebrow text-center">15 buckets → lower median</p>
+          </div>
+        </div>
       </section>
 
       <section>

@@ -108,7 +108,7 @@ export function Button({
   const base =
     "inline-flex items-center justify-center gap-2 rounded px-4 py-2.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-40";
   const v = {
-    primary: "bg-amber text-ink hover:brightness-110",
+    primary: "depth bg-amber text-ink hover:brightness-110",
     ghost: "border border-line-strong text-fg hover:border-amber hover:text-amber",
     quiet: "text-muted hover:text-fg",
   }[variant];
