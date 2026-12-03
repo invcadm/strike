@@ -96,6 +96,10 @@ export class StrikeIx {
     return this.program.methods.setPaused(paused).accountsStrict({ admin, config: this.config }).instruction();
   }
 
+  setAdmin(admin: PublicKey, newAdmin: PublicKey): Promise<TransactionInstruction> {
+    return this.program.methods.setAdmin(newAdmin).accountsStrict({ admin, config: this.config }).instruction();
+  }
+
   createStrikeMarket(
     keeper: PublicKey,
     collateralMint: PublicKey,

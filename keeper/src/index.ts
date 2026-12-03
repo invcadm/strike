@@ -1,3 +1,4 @@
+import { PublicKey } from "@solana/web3.js";
 import { ASSETS } from "@strike/sdk";
 import { Chain } from "./chain";
 import { e2e } from "./e2e";
@@ -16,6 +17,9 @@ commands:
   observe   record observations once
   settle    settle eligible markets once
   status    print balances and markets
+  pause     pause new market creation
+  unpause   resume new market creation
+  set-admin rotate the config admin to another pubkey
   e2e       devnet fast cycle: create, seed, 2 burners trade, observe, settle, claim, assert
 
 env: RPC_URL, RPC_FALLBACK_URL, KEEPER_KEYPAIR, COLLATERAL_MINT, STRIKE_SERIES, STRIKE_ASSETS,
@@ -87,6 +91,26 @@ async function main() {
       return;
     case "status":
       return monitor(chain);
+    case "pause":
+    case "unpause": {
+      const ix = await chain.ix.setPaused(chain.keeperKey, cmd === "pause");
+      await chain.send(cmd, [ix]);
+      return;
+    }
+    case "set-admin": {
+      const next = argv[1] && !argv[1].startsWith("--") ? argv[1] : undefined;
+      if (!next) {
+        log.error("usage: node keeper/dist/index.js set-admin <PUBKEY>");
+        process.exitCode = 1;
+        return;
+      }
+      if (next === chain.keeperKey.toBase58()) {
+        log.warn("new admin equals the current admin; nothing to rotate");
+      }
+      const ix = await chain.ix.setAdmin(chain.keeperKey, new PublicKey(next));
+      await chain.send(`set_admin -> ${next}`, [ix]);
+      return;
+    }
     case "run":
       if (env.createEnabled) every("create", env.createEveryMs, () => createSeries(chain));
       else log.info("create job disabled (--no-create)");

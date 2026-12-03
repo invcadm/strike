@@ -41,6 +41,19 @@ Fund the deploy wallet (`keys/keeper.json`, `F9kanpnEoV7yBvqnWyPPoPDZ9SX8G6N5EVq
 with **≥ 3.5 SOL** for the peak (buffer + programdata). About 1.7 SOL is net after
 the buffer refunds; keep headroom for `init` and the first markets.
 
+### Rotate the hot key and pause
+
+After `init`, the keeper key is both admin and market creator. Rotate the admin to a
+cold key, then move the program upgrade authority:
+
+```bash
+node keeper/dist/index.js set-admin <COLD_PUBKEY>
+solana program set-upgrade-authority 7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC \
+  --new-upgrade-authority <COLD_PUBKEY> --upgrade-authority keys/keeper.json
+```
+
+Incident controls: `node keeper/dist/index.js pause` / `unpause`.
+
 ## 2. Build and deploy the program
 
 ```bash
