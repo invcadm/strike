@@ -8,14 +8,26 @@ import {
   resolveCluster,
 } from "@strike/sdk";
 
-const rawRpc = process.env.NEXT_PUBLIC_RPC_URL ?? "https://api.devnet.solana.com";
-export const RPC_URL = rawRpc;
+const configuredRpc = process.env.NEXT_PUBLIC_RPC_URL ?? "https://api.devnet.solana.com";
 
 /** Explicit label wins; otherwise default to devnet (fail closed). */
 export const CLUSTER = resolveCluster(
-  process.env.NEXT_PUBLIC_SOLANA_CLUSTER ?? (/mainnet/i.test(rawRpc) ? "mainnet-beta" : "devnet"),
+  process.env.NEXT_PUBLIC_SOLANA_CLUSTER ?? (/mainnet/i.test(configuredRpc) ? "mainnet-beta" : "devnet"),
 );
 export const IS_MAINNET = CLUSTER === "mainnet-beta";
+
+/**
+ * The browser always talks to the same-origin `/api/rpc` proxy, so the app works
+ * on localhost, preview URLs and custom domains without CORS. The server value is
+ * only a fallback for SSR, which does not make RPC calls during render.
+ */
+const serverRpc = /^https?:\/\//i.test(configuredRpc)
+  ? configuredRpc
+  : IS_MAINNET
+    ? "https://api.mainnet-beta.solana.com"
+    : "https://api.devnet.solana.com";
+
+export const RPC_URL = typeof window !== "undefined" ? `${window.location.origin}/api/rpc` : serverRpc;
 
 /** Never poll the RPC faster than this. */
 export const POLL_MS = 15_000;
