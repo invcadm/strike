@@ -123,8 +123,10 @@ protection; do not run multiple keeper writers against one ledger.
 
 ### Oracle recovery
 
-Set `PYTH_API_KEY` to enable signed historical backfill (default endpoint
-`https://pyth.dourolabs.app/hermes`; override with `PYTH_HERMES_URL`). Every minute
+Set `PYTH_CORE_API_KEY` (preferred) or `PYTH_API_KEY` to enable signed historical
+backfill (default endpoint `https://pyth.dourolabs.app/hermes`; override with
+`PYTH_HERMES_URL`). The key must entitle **Pyth Core/Hermes price updates**; a
+Pyth Pro-only key returns HTTP 429 on this endpoint. Every minute
 the keeper fills missing completed buckets by posting a verified historical Pyth
 update through the receiver and calling `record_observation` atomically. Without
 the key, backfill is disabled and liveness depends on the push feed and keeper
