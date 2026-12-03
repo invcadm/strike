@@ -35,6 +35,10 @@ ENV PATH=$PNPM_HOME:$PATH
 RUN corepack enable
 WORKDIR /repo
 COPY --from=build /repo ./
+# Ship production dependencies only, then serve as the unprivileged `node` user.
+RUN pnpm prune --prod
+RUN chown -R node:node /repo
+USER node
 WORKDIR /repo/app
 EXPOSE 3000
 CMD ["pnpm", "start", "--hostname", "0.0.0.0", "--port", "3000"]

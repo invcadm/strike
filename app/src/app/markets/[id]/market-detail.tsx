@@ -4,7 +4,7 @@ import { PhaseBadge, RuleBox, TimeLeft } from "@/components/bits";
 import { useMarket } from "@/components/providers";
 import { TradePanel } from "@/components/trade-panel";
 import { Empty, ErrorNote, Eyebrow, ExtLink, Panel, Skeleton, Stat } from "@/components/ui";
-import { solscanAccount } from "@/lib/config";
+import { solscanAccount, IS_MAINNET } from "@/lib/config";
 import { pct, usd } from "@/lib/format";
 import { useNow } from "@/lib/hooks";
 import { impliedYes, isTradable, phaseOf, ruleText, strikeLabel, utcStamp, winnerOf } from "@/lib/markets";
@@ -79,8 +79,8 @@ export function MarketDetail({ id }: { id: string }) {
             </ul>
           </div>
           <p className="max-w-prose text-sm leading-relaxed text-muted">
-            A YES token pays 1 mUSDC if the rule resolves YES and nothing otherwise; NO is the reverse. You can sell
-            before trading ends at the pool price. This is a devnet market with test money, not insurance.
+            A YES token pays 1 {IS_MAINNET ? "USDC" : "USDC"} if the rule resolves YES and nothing otherwise; NO is the reverse. You can sell
+            before trading ends at the pool price. This is a {IS_MAINNET ? "" : "devnet "}price market{IS_MAINNET ? "" : " with test money"}, not insurance.
           </p>
         </div>
 
@@ -97,7 +97,7 @@ export function MarketDetail({ id }: { id: string }) {
               ) : phase === "settled" || phase === "fallback" ? (
                 <p className="text-sm text-muted">
                   Settled <span className="text-amber">{winner === 1 ? "YES" : "NO"}</span>. Holders of the winning
-                  side can claim 1 mUSDC per token from the portfolio.
+                  side can claim 1 USDC per token from the portfolio.
                 </p>
               ) : (
                 <p className="text-sm text-muted">This pool is not tradable right now (no liquidity loaded yet).</p>

@@ -24,4 +24,8 @@ RUN corepack enable
 WORKDIR /repo
 COPY --from=build /repo ./
 # RPC_URL, KEEPER_KEYPAIR_JSON, STRIKE_SERIES, STRIKE_SEED_USDC, STRIKE_MAX_STRIKES come from the service env.
+# Production deps only, and never run the keeper as root.
+RUN pnpm prune --prod
+RUN chown -R node:node /repo
+USER node
 CMD ["node", "keeper/dist/index.js", "run", "--series", "daily"]

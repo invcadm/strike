@@ -3,7 +3,22 @@ import { PublicKey } from "@solana/web3.js";
 export const STRIKE_PROGRAM_ID = new PublicKey("7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC");
 export const PM_AMM_PROGRAM_ID = new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y");
 export const DEVNET_MUSDC_MINT = new PublicKey("3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ");
+/** Real USDC (Circle) on mainnet-beta. */
+export const USDC_MINT_MAINNET = new PublicKey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
 export const TOKEN_METADATA_PROGRAM_ID = new PublicKey("metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s");
+
+export type Cluster = "devnet" | "mainnet-beta";
+
+/** Collateral mint for a cluster. pm-AMM uses the same program id on both. */
+export const collateralMintFor = (cluster: Cluster): PublicKey =>
+  cluster === "mainnet-beta" ? USDC_MINT_MAINNET : DEVNET_MUSDC_MINT;
+
+/**
+ * Fail closed: only a cluster explicitly labelled "mainnet-beta" is mainnet.
+ * Anything else (devnet, localnet, undefined) resolves to devnet.
+ */
+export const resolveCluster = (label: string | undefined): Cluster =>
+  label === "mainnet-beta" || label === "mainnet" ? "mainnet-beta" : "devnet";
 
 /** Pyth Core receiver (upgraded in place Aug 2026). */
 export const PYTH_RECEIVER_CORE = new PublicKey("rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");

@@ -1,5 +1,5 @@
 "use client";
-import { solscanAccount } from "@/lib/config";
+import { solscanAccount, IS_MAINNET } from "@/lib/config";
 import { useNow } from "@/lib/hooks";
 import { usd } from "@/lib/format";
 import { useSolPrice } from "./providers";
@@ -39,7 +39,7 @@ export function LivePrice({ compact = false }: { compact?: boolean }) {
         <Skeleton className="h-14 w-56" />
       )}
       <p className="num text-xs text-muted">
-        {d ? <>± {usd(d.conf, 3)} conf · published {age != null ? `${Math.max(age, 0)}s ago` : "—"}</> : "devnet push feed, updates about every 77s"}
+        {d ? <>± {usd(d.conf, 3)} conf · published {age != null ? `${Math.max(age, 0)}s ago` : "—"}</> : IS_MAINNET ? "Pyth push feed" : "devnet push feed, updates about every 77s"}
       </p>
     </div>
   );

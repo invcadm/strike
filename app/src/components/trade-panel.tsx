@@ -76,7 +76,7 @@ export function TradePanel({ m }: { m: MarketView }) {
 
       <Field
         label={mode === "buy" ? "You pay" : `${sideLabel} tokens to sell`}
-        suffix={mode === "buy" ? "mUSDC" : sideLabel}
+        suffix={mode === "buy" ? "USDC" : sideLabel}
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
         placeholder="0.00"
@@ -84,7 +84,7 @@ export function TradePanel({ m }: { m: MarketView }) {
           <span className="flex justify-between">
             <span>
               {mode === "buy"
-                ? `Balance ${wallet.balances ? wallet.balances.usdc.toFixed(2) : "—"} mUSDC`
+                ? `Balance ${wallet.balances ? wallet.balances.usdc.toFixed(2) : "—"} USDC`
                 : `You hold ${units(held)} ${sideLabel}`}
             </span>
             {mode === "sell" && held > 0 ? (
@@ -103,21 +103,21 @@ export function TradePanel({ m }: { m: MarketView }) {
         </div>
         {mode === "buy" ? (
           <>
-            <Row label="Premium (you pay)" value={buy ? `${units(buy.amountIn)} mUSDC` : "—"} />
-            <Row label="Fee (2%, included)" value={buy ? `${units(buy.fee)} mUSDC` : "—"} />
-            <Row label="Average price" value={buy ? `${buy.avgPrice.toFixed(4)} mUSDC / token` : "—"} />
+            <Row label="Premium (you pay)" value={buy ? `${units(buy.amountIn)} USDC` : "—"} />
+            <Row label="Fee (2%, included)" value={buy ? `${units(buy.fee)} USDC` : "—"} />
+            <Row label="Average price" value={buy ? `${buy.avgPrice.toFixed(4)} USDC / token` : "—"} />
             <Row label={`Implied ${sideLabel} now → after`} value={buy ? `${pct(buy.priceBefore)} → ${pct(buy.priceAfter)}` : "—"} />
-            <Row label={`Max payout if ${sideLabel}`} value={buy ? `${units(buy.output)} mUSDC` : "—"} strong />
+            <Row label={`Max payout if ${sideLabel}`} value={buy ? `${units(buy.output)} USDC` : "—"} strong />
             <Row label={`Min received (${(slip * 100).toFixed(1)}% slippage)`} value={buy ? `${units(buy.minOut)} ${sideLabel}` : "—"} />
-            <Row label="Max loss" value={buy ? `${units(buy.amountIn)} mUSDC (the premium)` : "—"} />
+            <Row label="Max loss" value={buy ? `${units(buy.amountIn)} USDC (the premium)` : "—"} />
           </>
         ) : (
           <>
             <Row label="You sell" value={sell ? `${units(sell.amountIn)} ${sideLabel}` : "—"} />
-            <Row label="Fee (2%, off the output)" value={sell ? `${units(sell.fee)} mUSDC` : "—"} />
-            <Row label="Average price" value={sell ? `${sell.avgPrice.toFixed(4)} mUSDC / token` : "—"} />
-            <Row label="You receive" value={sell ? `${units(sell.output)} mUSDC` : "—"} strong />
-            <Row label={`Min received (${(slip * 100).toFixed(1)}% slippage)`} value={sell ? `${units(sell.minOut)} mUSDC` : "—"} />
+            <Row label="Fee (2%, off the output)" value={sell ? `${units(sell.fee)} USDC` : "—"} />
+            <Row label="Average price" value={sell ? `${sell.avgPrice.toFixed(4)} USDC / token` : "—"} />
+            <Row label="You receive" value={sell ? `${units(sell.output)} USDC` : "—"} strong />
+            <Row label={`Min received (${(slip * 100).toFixed(1)}% slippage)`} value={sell ? `${units(sell.minOut)} USDC` : "—"} />
           </>
         )}
       </dl>
@@ -145,12 +145,12 @@ export function TradePanel({ m }: { m: MarketView }) {
           ? "Sending…"
           : !balanceOk
             ? mode === "buy"
-              ? "Not enough mUSDC"
+              ? "Not enough USDC"
               : `Not enough ${sideLabel}`
             : live.stale
               ? "Refreshing quote…"
               : mode === "buy"
-                ? `Buy ${sideLabel} for ${raw ? units(raw) : "0.00"} mUSDC`
+                ? `Buy ${sideLabel} for ${raw ? units(raw) : "0.00"} USDC`
                 : `Sell ${raw ? units(raw) : "0.00"} ${sideLabel}`}
       </Button>
       <TxNote state={tx.state} onRequote={() => void live.refresh()} />

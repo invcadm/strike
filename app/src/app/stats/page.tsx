@@ -6,12 +6,13 @@ import { useNow } from "@/lib/hooks";
 import { type Phase, filledOf, impliedYes, phaseOf } from "@/lib/markets";
 import { pct } from "@/lib/format";
 import { type ActivityStats, fetchActivity } from "@/lib/activity";
+import { IS_MAINNET } from "@/lib/config";
 
 export default function StatsPage() {
   const markets = useMarkets();
   const now = useNow();
   const wallet = useWallet();
-  const all = markets.data ?? [];
+  const all = useMemo(() => markets.data ?? [], [markets.data]);
   const count = (p: Phase[]) => all.filter((m) => now && p.includes(phaseOf(m, now))).length;
   const settled = all.filter((m) => m.strike.status !== 0);
   const oracle = settled.filter((m) => m.strike.status === 1);
@@ -43,8 +44,8 @@ export default function StatsPage() {
 
   return (
     <div className="space-y-10">
-      <PageHead eyebrow="Stats · devnet, test USDC" title="Settlement record">
-        Computed in your browser from every StrikeMarket account on devnet. Test money only.
+      <PageHead eyebrow={IS_MAINNET ? "Stats · mainnet" : "Stats · devnet, test USDC"} title="Settlement record">
+        {IS_MAINNET ? "Computed in your browser from every StrikeMarket account on mainnet." : "Computed in your browser from every StrikeMarket account on devnet. Test money only."}
       </PageHead>
       {markets.error && !markets.data ? <ErrorNote>Could not load markets: {markets.error}</ErrorNote> : null}
       {markets.loading && !markets.data ? (
@@ -68,7 +69,7 @@ export default function StatsPage() {
               <Stat
                 label="Liquidity locked"
                 value={activity ? `${activity.liquidity.toLocaleString("en-US", { maximumFractionDigits: 2 })}` : "—"}
-                sub="mUSDC in pm-AMM vaults"
+                sub="USDC in pm-AMM vaults"
               />
               <Stat
                 label="Open interest"
@@ -78,7 +79,7 @@ export default function StatsPage() {
               <Stat
                 label="Creator fees"
                 value={activity ? activity.fees.toFixed(4) : "—"}
-                sub="mUSDC at the Strike PDA, 1% of the USDC leg"
+                sub="USDC at the Strike PDA, 1% of the USDC leg"
               />
               <Stat
                 label="Markets counted"

@@ -1,0 +1,8 @@
+Contact: https://github.com/invincibleadm-stack/strike/security/advisories/new
+Policy: https://github.com/invincibleadm-stack/strike/blob/main/SECURITY.md
+Preferred-Languages: en
+Canonical: /.well-known/security.txt
+
+Please report vulnerabilities privately. Do not open a public issue for an
+unfixed vulnerability. Include the affected route or instruction, impact, and
+a reproduction or proof-of-concept. We aim to acknowledge within 3 business days.

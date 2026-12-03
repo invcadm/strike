@@ -3,15 +3,16 @@ import Link from "next/link";
 import { LivePrice } from "@/components/live-price";
 import { MarketCard, NO_MARKETS } from "@/components/market-card";
 import { useMarkets } from "@/components/providers";
-import { Empty, ErrorNote, Eyebrow, Panel, Skeleton } from "@/components/ui";
+import { Empty, ErrorNote, Eyebrow, SectionHead, Skeleton, TickFrame } from "@/components/ui";
 import { useNow } from "@/lib/hooks";
-import { phaseOf } from "@/lib/markets";
+import { phaseOf, strikeLabel, impliedYes } from "@/lib/markets";
+import { pct } from "@/lib/format";
 
 const STEPS = [
   {
     n: "01",
     t: "Trading closes at 20:00 UTC",
-    d: "Each daily market asks one question: does SOL settle below a strike? YES pays 1 mUSDC per token, NO pays nothing.",
+    d: "Each daily market asks one question: does SOL settle below a strike? YES pays 1 USDC per token, NO pays nothing.",
   },
   {
     n: "02",
@@ -25,6 +26,21 @@ const STEPS = [
   },
 ];
 
+const FACTS = [
+  { v: "15", l: "buckets per window" },
+  { v: "120s", l: "per bucket" },
+  { v: "12/15", l: "minimum filled" },
+  { v: "0", l: "humans pick the winner" },
+];
+
+const COMPARE = [
+  { k: "Maximum loss", perp: "Unbounded", limit: "Known", strike: "The premium" },
+  { k: "Settlement source", perp: "Exchange mark", limit: "Your fill", strike: "Median of Pyth" },
+  { k: "After hours", perp: "Synthetic mark", limit: "May not fill", strike: "30-min window" },
+  { k: "Liquidation", perp: "Yes", limit: "No", strike: "No" },
+  { k: "Who picks the winner", perp: "The exchange", limit: "The market", strike: "The program" },
+];
+
 export default function Home() {
   const markets = useMarkets();
   const now = useNow();
@@ -32,48 +48,85 @@ export default function Home() {
   const recent = (markets.data ?? []).filter((m) => now && phaseOf(m, now) !== "open").slice(-3).reverse();
 
   return (
-    <div className="space-y-20 sm:space-y-28">
-      <section className="ruled -mx-4 grid gap-10 px-4 sm:-mx-6 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-        <div className="space-y-7">
-          <Eyebrow>Daily price markets · settled by Pyth · on pm-AMM</Eyebrow>
-          <h1 className="font-display text-[2.75rem] leading-[0.98] tracking-tight sm:text-7xl">
-            Hedge your liquidation level with a <em className="text-amber">daily price market</em>.
-          </h1>
-          <p className="max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            <span className="text-fg">Your SOL long liquidates at $68.</span> Pay about $12, get $500 if SOL closes
-            below $68 at 20:00 UTC. A fixed payout, settled from a median of Pyth prices. Prediction-market traders get
-            the same markets with a rule you can audit.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/hedge"
-              className="inline-flex items-center rounded bg-amber px-5 py-3 text-sm font-medium text-ink hover:bg-[#ffc14d]"
-            >
-              Hedge my position
-            </Link>
-            <Link
-              href="/markets"
-              className="inline-flex items-center rounded border border-line-strong px-5 py-3 text-sm hover:border-amber hover:text-amber"
-            >
-              Browse markets
-            </Link>
+    <div className="space-y-20 sm:space-y-24">
+      <section className="relative -mx-4 overflow-hidden border-b border-line px-4 py-12 sm:-mx-6 sm:px-6 sm:py-16">
+        <div className="pixel pointer-events-none absolute inset-0 -z-10 opacity-40" aria-hidden />
+        <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-end">
+          <div className="space-y-7">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="chip amber">Pyth settlement</span>
+              <span className="chip">pm-AMM</span>
+              <span className="chip blue">Solana</span>
+            </div>
+            <h1 className="display max-w-[18ch] text-[3rem] sm:text-[4.4rem]">
+              Daily price markets, <span className="text-amber">settled by median</span>.
+            </h1>
+            <p className="max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+              <span className="text-fg">Your SOL long liquidates at $68.</span> Pay about $12, get $500 if SOL closes
+              below $68 at 20:00 UTC. A fixed payout, settled from a median of Pyth prices. Prediction-market traders
+              get the same markets with a rule you can audit.
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              <Link href="/hedge" className="inline-flex items-center rounded bg-amber px-5 py-3 text-sm font-medium text-ink transition hover:brightness-110">
+                Hedge my position
+              </Link>
+              <Link href="/markets" className="inline-flex items-center rounded border border-line-strong px-5 py-3 text-sm transition hover:border-amber hover:text-amber">
+                Browse markets
+              </Link>
+            </div>
           </div>
+
+          <TickFrame className="rounded border border-line bg-panel p-5">
+            <LivePrice />
+            <div className="mt-5 border-t border-line pt-3">
+              <div className="flex items-center justify-between">
+                <Eyebrow>Open now</Eyebrow>
+                <Link href="/markets" className="text-xs text-muted hover:text-amber">
+                  All markets
+                </Link>
+              </div>
+              {markets.loading && !markets.data ? (
+                <Skeleton className="mt-3 h-16" />
+              ) : open.length ? (
+                <ul className="mt-2 divide-y divide-line">
+                  {open.slice(0, 3).map((m) => (
+                    <li key={m.key} className="flex items-center justify-between gap-3 py-2">
+                      <Link href={`/markets/${m.key}`} className="num text-sm hover:text-amber">
+                        {m.asset} {m.strike.direction === 0 ? "<" : ">"} ${strikeLabel(m)}
+                      </Link>
+                      <span className="num text-xs text-muted">{pct(now ? impliedYes(m, now) : null)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-sm text-muted">{NO_MARKETS}.</p>
+              )}
+            </div>
+          </TickFrame>
         </div>
-        <Panel className="p-5 sm:p-6">
-          <LivePrice />
-        </Panel>
       </section>
 
-      <section className="space-y-6">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <Eyebrow>Today</Eyebrow>
-            <h2 className="mt-2 font-display text-3xl">Open markets</h2>
+      <section className="grid grid-cols-2 gap-px overflow-hidden rounded border border-line bg-line md:grid-cols-4">
+        {FACTS.map((f) => (
+          <div key={f.l} className="bg-panel p-4 sm:p-5">
+            <p className="num text-3xl text-amber sm:text-4xl">{f.v}</p>
+            <p className="mt-1 text-xs text-muted">{f.l}</p>
           </div>
-          <Link href="/markets" className="text-sm text-muted hover:text-amber">
-            All markets
-          </Link>
-        </div>
+        ))}
+      </section>
+
+      <section>
+        <SectionHead
+          eyebrow="Today"
+          title="Open markets"
+          action={
+            <Link href="/markets" className="text-sm text-muted hover:text-amber">
+              All markets
+            </Link>
+          }
+        >
+          Executable pm-AMM odds, refreshed every 15 seconds. Pick a strike to see the rule and the payout.
+        </SectionHead>
         {markets.error && !markets.data ? <ErrorNote>Could not load markets: {markets.error}</ErrorNote> : null}
         {markets.loading && !markets.data ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -91,7 +144,7 @@ export default function Home() {
           <Empty title="Nothing open right now">{NO_MARKETS}.</Empty>
         ) : null}
         {recent.length ? (
-          <div className="space-y-2 pt-2">
+          <div className="mt-6 space-y-2">
             <Eyebrow>Recently closed</Eyebrow>
             <ul className="divide-y divide-line border-y border-line">
               {recent.map((m) => (
@@ -107,24 +160,48 @@ export default function Home() {
         ) : null}
       </section>
 
-      <section className="space-y-8">
-        <div className="max-w-2xl space-y-3">
-          <Eyebrow>Settlement</Eyebrow>
-          <h2 className="font-display text-3xl sm:text-4xl">The outcome is computed, not chosen.</h2>
-          <p className="text-muted">
-            It settles on a 30-minute median, not on a single tick, so a mid-day wick does not trigger it and
-            neither does one bad print at 20:00.
-          </p>
-        </div>
-        <ol className="grid gap-px overflow-hidden rounded-md border border-line bg-line md:grid-cols-3">
+      <section>
+        <SectionHead eyebrow="Settlement" title="The outcome is computed, not chosen.">
+          It settles on a 30-minute median, not on a single tick, so a mid-day wick does not trigger it and neither
+          does one bad print at 20:00.
+        </SectionHead>
+        <ol className="grid gap-px overflow-hidden rounded border border-line bg-line md:grid-cols-3">
           {STEPS.map((s) => (
-            <li key={s.n} className="space-y-3 bg-ink p-5 sm:p-6">
+            <li key={s.n} className="space-y-3 bg-panel p-5 sm:p-6">
               <p className="num text-sm text-amber">{s.n}</p>
-              <p className="text-lg font-medium">{s.t}</p>
+              <p className="font-display text-lg font-medium">{s.t}</p>
               <p className="text-sm leading-relaxed text-muted">{s.d}</p>
             </li>
           ))}
         </ol>
+      </section>
+
+      <section>
+        <SectionHead eyebrow="Compared" title="What you are actually buying.">
+          A fixed payout against a median, not a leveraged position against a mark.
+        </SectionHead>
+        <div className="overflow-x-auto rounded border border-line">
+          <table className="table min-w-[640px]">
+            <thead>
+              <tr>
+                <th />
+                <th>Perp</th>
+                <th>Limit order</th>
+                <th className="text-amber">Strike</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARE.map((r) => (
+                <tr key={r.k}>
+                  <td className="text-muted">{r.k}</td>
+                  <td className="num text-muted">{r.perp}</td>
+                  <td className="num text-muted">{r.limit}</td>
+                  <td className="num text-fg">{r.strike}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   );

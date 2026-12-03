@@ -1,14 +1,14 @@
 import { Connection, PublicKey } from "@solana/web3.js";
 import { type MarketAccount, PmAmmClient, decodeName } from "@pm-amm/sdk";
 import { i80f48ToNumber } from "@pm-amm/sdk/math";
-import { MUSDC_MINT, PM_AMM_PROGRAM_ID } from "./config";
+import { COLLATERAL_MINT, PM_AMM_PROGRAM_ID } from "./config";
 
 const readOnlyClients = new WeakMap<Connection, PmAmmClient>();
 
 export function readOnlyClient(connection: Connection): PmAmmClient {
   let c = readOnlyClients.get(connection);
   if (!c) {
-    c = PmAmmClient.readOnly(connection, PM_AMM_PROGRAM_ID, MUSDC_MINT);
+    c = PmAmmClient.readOnly(connection, PM_AMM_PROGRAM_ID, COLLATERAL_MINT);
     readOnlyClients.set(connection, c);
   }
   return c;

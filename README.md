@@ -1,5 +1,7 @@
 # Strike
 
+[![CI](https://github.com/invincibleadm-stack/strike/actions/workflows/ci.yml/badge.svg)](https://github.com/invincibleadm-stack/strike/actions/workflows/ci.yml)
+
 **An open-source Pyth settlement engine for pm-AMM, with daily SOL/ETH/BTC price markets on top.**
 
 Prediction markets live or die on resolution. pm-AMM (Paradigm's dynamic AMM on Solana) ships with an admin-only `resolve_market` — the market creator decides the outcome. Strike replaces that with a program: after trading closes, it collects Pyth prices into fixed time buckets, takes the median, and resolves the pm-AMM market by CPI. No human picks the winner.
@@ -15,7 +17,7 @@ That resolution engine also gives perp traders something useful: a daily "SOL cl
 
 ## Try it (60 seconds, no wallet needed)
 
-1. Open https://hackathon-production-c05175ae.up.railway.app — a burner wallet is created and funded (1,000 test mUSDC + a SOL top-up for fees).
+1. Open https://hackathon-production-c05175ae.up.railway.app and connect a Solana wallet (Phantom or Solflare). The deployed demo predates the mainnet wallet migration and used a funded in-browser burner; the current code in this repo uses `@solana/wallet-adapter`.
 2. **Markets** → pick today's strike → buy 10 mUSDC of YES. That is a real pm-AMM swap; the fee goes to the Strike program's token account.
 3. **Proof** on any settled market: every bucket, its Pyth price and publish time, the median, the verdict, and pm-AMM's own result side by side.
 4. **Stats**: liquidity, open interest and creator fees read straight from chain accounts.
@@ -58,7 +60,7 @@ node scripts/verify-settlement.cjs   # recomputes every verdict from on-chain bu
 
 **Why "earliest update in the bucket" wins:** with a pull oracle the poster chooses which signed update to submit. A canonical rule removes that choice, and anyone can correct a cherry-picked post by submitting an earlier one. On devnet the keeper reads Pyth's sponsored push feeds directly, so this rule is mostly a safety net.
 
-**Burner wallets.** A visitor gets a wallet created in the browser and funded automatically. The pm-AMM faucet supplies 1,000 mUSDC, but it no longer sends SOL, and without SOL a wallet cannot pay fees. So the app also exposes `POST /api/drip`, which sends 0.01 SOL from a small hot wallet to wallets that already hold mUSDC. It is devnet-only, refuses wallets that already have SOL, rate-limits per wallet (12h) and per day (0.15 SOL), and falls back to a `faucet.solana.com` link when the budget is spent.
+**Wallets.** The current code connects a real wallet via `@solana/wallet-adapter` (Phantom, Solflare, and any Wallet Standard wallet). Every transaction is signed in the wallet; the app never holds a private key. The earlier devnet demo used a burner keypair in `localStorage` plus a server SOL drip, both of which have been removed.
 
 **Every settled market has a proof page** (`/proof/<pm-market>`) listing each bucket: price, publish time, whether it was filled, the median, the verdict, and pm-AMM's own `winning_side` for comparison.
 
@@ -133,7 +135,7 @@ node scripts/metrics.cjs             # markets, liquidity, fees, holders
 - Settlement is a program CPI: `settle()` computes the median from on-chain bucket data and calls pm-AMM `resolve_market`. Nobody types in an outcome.
 - Observations come from Pyth's sponsored devnet push feeds, fully verified, decoded on-chain (`PriceUpdateV2`), with feed id, verification level, bucket membership and confidence all checked.
 - The keeper, SDK, tests and app in this repo are the ones running the demo.
-- A visitor's burner wallet is funded end to end: 1,000 mUSDC from the pm-AMM faucet plus 0.01 SOL from the app's own drip, so a stranger can trade without bringing funds.
+- The app connects real wallets (wallet-adapter); the earlier demo also funded a fresh burner wallet end to end.
 - Compute: creating a market ≈ 163k CU, settling ≈ 37k CU (measured in the integration suite).
 
 **Not real / not done**
@@ -143,7 +145,7 @@ node scripts/metrics.cjs             # markets, liquidity, fees, holders
 - **The Pyth API-key path is unused.** Since the Aug 2026 Pyth upgrade, Hermes update endpoints require a key; Strike reads sponsored push feeds instead, so it cannot backfill a missed bucket from history by itself. `record_observation` is permissionless, so anyone with a key can.
 - **Jupiter Perps position read is not built.** The hedge form takes manual position inputs.
 - **No independent audit.** pm-AMM itself has a single upgrade authority and no audit either; that risk is inherited.
-- **Burner wallets store keys in `localStorage`.** Fine on devnet, never for real funds.
+- **The mainnet path is code-complete, not launched.** Wallet, cluster config, limits and docs are in place; the program still needs a mainnet deploy, key separation and legal review (`docs/mainnet.md`).
 
 ## Credits
 

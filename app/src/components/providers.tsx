@@ -2,18 +2,22 @@
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
-import { BURNER_STORAGE_KEY, RPC_URL } from "@/lib/config";
+import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
+import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
+import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
+import { SolflareWalletAdapter } from "@solana/wallet-adapter-solflare";
+import { RPC_URL } from "@/lib/config";
 import { type Polled, usePoll } from "@/lib/hooks";
 import { type MarketView, buildViews } from "@/lib/markets";
 import { fetchPmMarkets } from "@/lib/pm";
 import { type LivePrice, fetchPythPrice } from "@/lib/pyth";
 import { fetchStrikeMarkets } from "@/lib/strike";
-import { useBurnerWallet } from "@/lib/useBurnerWallet";
+import { useStrikeWallet } from "@/lib/useStrikeWallet";
 
-type Burner = ReturnType<typeof useBurnerWallet>;
+type StrikeWallet = ReturnType<typeof useStrikeWallet>;
 
-interface WalletCtx extends Burner {
-  /** Raw token balances by mint (base58), for the burner's SPL accounts. */
+interface WalletCtx extends StrikeWallet {
+  /** Raw token balances by mint (base58), for the connected wallet's SPL accounts. */
   tokens: Polled<Map<string, bigint>>;
   refreshAll: () => Promise<void>;
 }
@@ -27,9 +31,9 @@ function parseTokenAccount(data: Uint8Array): { mint: string; amount: bigint } {
   return { mint: new PublicKey(data.subarray(0, 32)).toBase58(), amount: dv.getBigUint64(64, true) };
 }
 
-export function Providers({ children }: { children: ReactNode }) {
-  const burner = useBurnerWallet({ storageKey: BURNER_STORAGE_KEY, rpc: RPC_URL });
-  const { connection, publicKey, refresh } = burner;
+function InnerProviders({ children }: { children: ReactNode }) {
+  const strikeWallet = useStrikeWallet();
+  const { connection, publicKey, refresh } = strikeWallet;
   const owner = publicKey?.toBase58() ?? null;
 
   const tokens = usePoll(owner ? `tokens:${owner}` : null, async () => {
@@ -42,7 +46,7 @@ export function Providers({ children }: { children: ReactNode }) {
     return map;
   });
 
-  // Keep SOL / mUSDC balances fresh too (the hook only reads them on demand).
+  // Keep SOL / USDC balances fresh too (the hook only reads them on demand).
   const balances = usePoll(owner ? `bal:${owner}` : null, async () => {
     await refresh();
     return true;
@@ -62,7 +66,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   const price = usePoll("pyth:SOL", () => fetchPythPrice(connection, "SOL"));
 
-  const wallet = useMemo<WalletCtx>(() => ({ ...burner, tokens, refreshAll }), [burner, tokens, refreshAll]);
+  const wallet = useMemo<WalletCtx>(() => ({ ...strikeWallet, tokens, refreshAll }), [strikeWallet, tokens, refreshAll]);
 
   return (
     <WalletContext.Provider value={wallet}>
@@ -70,6 +74,21 @@ export function Providers({ children }: { children: ReactNode }) {
         <PriceContext.Provider value={price}>{children}</PriceContext.Provider>
       </MarketsContext.Provider>
     </WalletContext.Provider>
+  );
+}
+
+export function Providers({ children }: { children: ReactNode }) {
+  // Wallet Standard auto-detection covers installed wallets; these adapters make
+  // Phantom/Solflare explicit for browsers that don't expose the standard yet.
+  const wallets = useMemo(() => [new PhantomWalletAdapter(), new SolflareWalletAdapter()], []);
+  return (
+    <ConnectionProvider endpoint={RPC_URL}>
+      <WalletProvider wallets={wallets} autoConnect>
+        <WalletModalProvider>
+          <InnerProviders>{children}</InnerProviders>
+        </WalletModalProvider>
+      </WalletProvider>
+    </ConnectionProvider>
   );
 }
 

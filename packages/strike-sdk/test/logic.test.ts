@@ -13,6 +13,9 @@ import {
   windowEnd,
   ASSETS,
   PRICE_UPDATE_V2_DISCRIMINATOR,
+  USDC_MINT_MAINNET,
+  collateralMintFor,
+  resolveCluster,
 } from "../src";
 
 describe("logic mirror (matches logic.rs tests)", () => {
@@ -55,6 +58,20 @@ describe("pda", () => {
       pythFeedAccount(ASSETS.SOL.feedId, 0, new PublicKey("pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT")).toBase58(),
     ).toBe("7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE");
     expect(pmMarketPda(1n)).toBeInstanceOf(PublicKey);
+  });
+});
+
+describe("cluster resolution", () => {
+  it("fails closed to devnet unless explicitly mainnet", () => {
+    expect(resolveCluster(undefined)).toBe("devnet");
+    expect(resolveCluster("devnet")).toBe("devnet");
+    expect(resolveCluster("localnet")).toBe("devnet");
+    expect(resolveCluster("mainnet-beta")).toBe("mainnet-beta");
+  });
+
+  it("maps the right collateral mint per cluster", () => {
+    expect(collateralMintFor("mainnet-beta")).toEqual(USDC_MINT_MAINNET);
+    expect(collateralMintFor("devnet").toBase58()).toBe("3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ");
   });
 });
 
