@@ -39,8 +39,8 @@ ENV CI=true
 RUN corepack enable
 WORKDIR /repo
 COPY --from=build /repo ./
-# Ship production dependencies only, then serve as the unprivileged `node` user.
-RUN pnpm prune --prod
+# Serve as the unprivileged `node` user. We keep the build's node_modules:
+# `pnpm prune --prod` breaks the pnpm workspace's app binaries (`next: not found`).
 RUN chown -R node:node /repo
 USER node
 WORKDIR /repo/app
