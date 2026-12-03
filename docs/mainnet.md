@@ -106,13 +106,16 @@ wallet's USDC balance itself at or below the daily cap you can afford.
 ## 5. App
 
 ```bash
-NEXT_PUBLIC_RPC_URL=https://your-keyless-rpc.example   # do NOT put an API key here
+NEXT_PUBLIC_RPC_URL=https://your-site.example/api/rpc   # same-origin proxy
 NEXT_PUBLIC_SOLANA_CLUSTER=mainnet-beta
 NEXT_PUBLIC_GITHUB_URL=https://github.com/...
+RPC_UPSTREAM_URL=https://api.mainnet-beta.solana.com    # server-only; put a keyed provider here
 ```
 
-- `NEXT_PUBLIC_*` is inlined into the browser bundle. Use a keyless or proxied
-  RPC endpoint.
+- The browser talks to `/api/rpc`, a same-origin proxy. The public mainnet RPC
+  rejects requests carrying a browser `Origin` (403), and a keyed provider URL
+  must never be in `NEXT_PUBLIC_*`; `RPC_UPSTREAM_URL` stays server-side.
+- `NEXT_PUBLIC_*` is inlined at build time, so set it before the image build.
 - The app uses `@solana/wallet-adapter` (Phantom/Solflare + Wallet Standard);
   users sign every transaction in their own wallet. There is no server-side hot
   wallet and no `/api/drip` route any more.

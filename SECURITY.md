@@ -32,7 +32,7 @@ before real money**. It is not a substitute for an independent audit.
 | Settlement limits | Window/confidence/fallback config is now env-driven and validated (`STRIKE_BUCKET_*`, `STRIKE_MIN_FILLED`, `STRIKE_MAX_CONF_BPS`, `STRIKE_SETTLE_GRACE_SECS`, `STRIKE_FALLBACK_DELAY_SECS`). Default confidence tightened 50 → 25 bps; mainnet fallback delay 1 day → 6 h. |
 | Keeper spend caps | `STRIKE_MAX_SEED_USDC`, `STRIKE_DAILY_SEED_CAP_USDC`, `STRIKE_MAX_AUTHORITY_TOPUP` added; env validation fails fast; mainnet defaults are ~20× tighter and the seed default adapts to mainnet. Also fixed mainnet defaults silently pointing at the devnet collateral mint and devnet RPC fallback. |
 | Trade slippage | Default min-out tolerance tightened 1% → 0.5%, hard-capped at 5%. |
-| Container hardening | Both Dockerfiles run `pnpm prune --prod`, `chown -R node:node /repo`, and `USER node`; added `app/public/.well-known/security.txt`. |
+| Container hardening | Both Dockerfiles run as `USER node` after `chown -R node:node /repo`. `pnpm prune --prod` was removed because it breaks the pnpm workspace binaries; the images keep build deps. `security.txt` added. |
 | CI | Added `.github/workflows/ci.yml`: SDK/keeper/app typecheck+test+build+lint, Rust unit tests, dependency audit (critical blocks CI), and a Gitleaks secret scan. LiteSVM integration tests stay local (needs Anchor build + fixtures). |
 
 ## Reference review: Roster Finance (Stocklana 1st place)
@@ -98,9 +98,9 @@ Residual web risks:
 
 Container notes (hardened; Docker not available here, so verify with `docker build`):
 
-- Both Dockerfiles now run `pnpm prune --prod`, `chown -R node:node /repo`, and
-  `USER node`, so runtime images carry production dependencies only and do not
-  run as root. `security.txt` is served at `/.well-known/security.txt`.
+- Both Dockerfiles run as `USER node` after `chown -R node:node /repo`. `pnpm prune --prod`
+  was removed: it breaks the pnpm workspace binaries (`next: not found`), so the images keep
+  build dependencies. `security.txt` is served at `/.well-known/security.txt`.
 
 ## Accepted / unresolved (tracked)
 
