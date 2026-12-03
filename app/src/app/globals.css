@@ -1,40 +1,109 @@
 @import "tailwindcss";
 
-@theme {
-  --color-ink: #0b0b0a;
-  --color-panel: #121210;
-  --color-raise: #1a1a17;
-  --color-line: #2a2925;
-  --color-line-strong: #3a3934;
-  --color-fg: #ecebe5;
-  --color-muted: #96938a;
-  --color-dim: #63615b;
-  --color-amber: #ffb224;
-  --color-amber-dim: #8a5f12;
-  --color-no: #b8c4d6;
-  --color-bad: #ff6b4a;
-  --color-good: #9be29b;
+/*
+ * Two themes, one monochrome triad: charcoal, white, black.
+ * Light: white page, charcoal type, black accent.
+ * Dark:  charcoal page, black panels, white type/accent.
+ */
+:root {
+  --bg: #ffffff;
+  --panel: #f6f6f7;
+  --raise: #ececee;
+  --line: #e2e2e4;
+  --line-strong: #c9c9cd;
+  --fg: #1c1c1e;
+  --muted: #5f5f63;
+  --dim: #9a9a9e;
+  --accent: #000000;
+  --accent-strong: #1c1c1e;
+  --no: #4a5a74;
+  --bad: #b3261e;
+  --good: #1f7a3d;
+  --blue: #2459a8;
+  color-scheme: light;
+}
 
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+/* No explicit choice: follow the OS. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #161617;
+    --panel: #0a0a0a;
+    --raise: #1f1f21;
+    --line: #2a2a2c;
+    --line-strong: #3a3a3d;
+    --fg: #ffffff;
+    --muted: #a1a1a6;
+    --dim: #6e6e73;
+    --accent: #ffffff;
+    --accent-strong: #d4d4d8;
+    --no: #a9b4c4;
+    --bad: #ff6b6b;
+    --good: #6fd08c;
+    --blue: #8ab4ff;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #161617;
+  --panel: #0a0a0a;
+  --raise: #1f1f21;
+  --line: #2a2a2c;
+  --line-strong: #3a3a3d;
+  --fg: #ffffff;
+  --muted: #a1a1a6;
+  --dim: #6e6e73;
+  --accent: #ffffff;
+  --accent-strong: #d4d4d8;
+  --no: #a9b4c4;
+  --bad: #ff6b6b;
+  --good: #6fd08c;
+  --blue: #8ab4ff;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-ink: var(--bg);
+  --color-panel: var(--panel);
+  --color-raise: var(--raise);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-dim: var(--dim);
+  --color-amber: var(--accent);
+  --color-amber-dim: var(--accent-strong);
+  --color-no: var(--no);
+  --color-bad: var(--bad);
+  --color-good: var(--good);
+  --color-blue: var(--blue);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-display: "Instrument Serif", Georgia, serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
 }
 
 @layer base {
   html {
-    color-scheme: dark;
-    background: var(--color-ink);
+    background: var(--bg);
+    scroll-behavior: smooth;
   }
   body {
-    background: var(--color-ink);
-    color: var(--color-fg);
+    background: var(--bg);
+    color: var(--fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: "ss01";
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
   }
   ::selection {
-    background: var(--color-amber);
-    color: var(--color-ink);
+    background: var(--accent);
+    color: var(--bg);
   }
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button {
@@ -45,7 +114,7 @@
     -moz-appearance: textfield;
   }
   :focus-visible {
-    outline: 1px solid var(--color-amber);
+    outline: 1px solid var(--accent);
     outline-offset: 2px;
   }
 }
@@ -56,20 +125,120 @@
   letter-spacing: -0.01em;
 }
 
+@utility display {
+  font-family: var(--font-display);
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
 @utility eyebrow {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: var(--muted);
 }
 
-/* faint ruled-paper grid behind the hero */
+/* subtle engineering grid, used behind hero/sections */
+@utility pixel {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--line) 65%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--line) 65%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
 @utility ruled {
   background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--color-line) 55%, transparent) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in oklab, var(--line) 55%, transparent) 1px, transparent 1px);
   background-size: 64px 100%;
+}
+
+/* Dense data table (Roster's `.table`): mono heads, hairline rows. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.table th {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.table tbody tr:hover {
+  background: var(--raise);
+}
+.table .num,
+.table th.num {
+  text-align: right;
+}
+
+/* Badge chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.chip.green {
+  color: var(--good);
+  border-color: color-mix(in oklab, var(--good) 45%, transparent);
+}
+.chip.blue {
+  color: var(--blue);
+  border-color: color-mix(in oklab, var(--blue) 45%, transparent);
+}
+.chip.amber {
+  color: var(--accent);
+  border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+}
+.chip.red {
+  color: var(--bad);
+  border-color: color-mix(in oklab, var(--bad) 45%, transparent);
+}
+
+/* Roll-over button text, from the reference site. */
+.roll {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+}
+.roll > span {
+  transition: transform 0.25s ease;
+}
+.roll > span:last-child {
+  position: absolute;
+  inset: 0;
+  transform: translateY(110%);
+}
+.roll:hover > span:first-child {
+  transform: translateY(-110%);
+}
+.roll:hover > span:last-child {
+  transform: translateY(0);
 }
 
 @keyframes pulse-dot {
@@ -81,13 +250,17 @@
     opacity: 0.25;
   }
 }
-
 .live-dot {
   animation: pulse-dot 2.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-dot {
+  .live-dot,
+  .roll > span {
     animation: none;
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

@@ -43,7 +43,7 @@ function PositionRow({ p }: { p: Position }) {
         </div>
         <p className="num truncate text-[11px] text-dim">{p.m.name}</p>
       </div>
-      <Stat label="Tokens" value={units(p.amount)} sub={`pays ${units(p.amount)} mUSDC if ${S}`} />
+      <Stat label="Tokens" value={units(p.amount)} sub={`pays ${units(p.amount)} USDC if ${S}`} />
       <Stat
         label={resolved ? "Claimable" : "Value now"}
         value={value != null ? `${units(value)}` : "—"}
@@ -53,7 +53,7 @@ function PositionRow({ p }: { p: Position }) {
         {resolved ? (
           won ? (
             <Button disabled={!tx.ready || tx.state.kind === "pending"} onClick={() => tx.claim(p.m.pmMarket)}>
-              Claim {units(p.amount)} mUSDC
+              Claim {units(p.amount)} USDC
             </Button>
           ) : (
             <span className="text-xs text-muted">Nothing to claim</span>
@@ -104,12 +104,12 @@ export default function PortfolioPage() {
   return (
     <div className="space-y-12">
       <PageHead eyebrow="Portfolio" title="Your positions">
-        Tokens held by this browser&apos;s burner wallet. Winning tokens redeem for 1 mUSDC each after settlement.
+        Tokens held by the connected wallet. Winning tokens redeem for 1 USDC each after settlement.
       </PageHead>
 
       <div className="grid grid-cols-2 gap-6 border-y border-line py-5 sm:grid-cols-4">
         <Stat label="Wallet" value={addr ? shortAddr(addr) : "—"} sub={addr ? <ExtLink href={solscanAccount(addr)}>Solscan</ExtLink> : wallet.status} />
-        <Stat label="mUSDC" value={wallet.balances ? wallet.balances.usdc.toFixed(2) : "—"} accent />
+        <Stat label="USDC" value={wallet.balances ? wallet.balances.usdc.toFixed(2) : "—"} accent />
         <Stat label="SOL (fees)" value={wallet.balances ? wallet.balances.sol.toFixed(4) : "—"} />
         <Stat label="Positions" value={positions.length} />
       </div>

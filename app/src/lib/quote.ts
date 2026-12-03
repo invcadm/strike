@@ -10,7 +10,14 @@
 import { capitalPhi, estimateSwapOutput, phi, priceFromReserves } from "@pm-amm/sdk/math";
 
 export const FEE = 0.02;
-export const DEFAULT_SLIPPAGE = 0.01;
+/**
+ * Default min-output tolerance. 0.5% is the tightest option the UI offers and the
+ * safest default on a thin book: it bounds how much value a sandwicher can extract
+ * from a single swap. Users can loosen it per-trade; never lower it below this.
+ */
+export const DEFAULT_SLIPPAGE = 0.005;
+/** Absolute ceiling; anything looser is refused (front-run protection). */
+export const MAX_SLIPPAGE = 0.05;
 
 export type Side = "yes" | "no";
 
@@ -65,6 +72,7 @@ export interface BuyQuote {
 
 export function quoteBuy(pool: Pool, amountIn: number, side: Side, slippage = DEFAULT_SLIPPAGE): BuyQuote {
   const amt = Math.max(0, Math.floor(amountIn));
+  const slip = Math.min(Math.max(slippage, 0), MAX_SLIPPAGE);
   const fee = Math.floor(amt * FEE);
   const net = amt - fee;
   const est = estimateSwapOutput(pool.x, pool.y, pool.lEff, net, side);
@@ -75,7 +83,7 @@ export function quoteBuy(pool: Pool, amountIn: number, side: Side, slippage = DE
     amountIn: amt,
     fee,
     output,
-    minOut: Math.floor(output * (1 - slippage)),
+    minOut: Math.floor(output * (1 - slip)),
     avgPrice: output > 0 ? amt / output : 0,
     priceBefore: sidePrice(pool, side),
     priceAfter: side === "yes" ? yesAfter : 1 - yesAfter,
@@ -123,6 +131,7 @@ export interface SellQuote {
  */
 export function quoteSell(pool: Pool, amountIn: number, side: Side, slippage = DEFAULT_SLIPPAGE): SellQuote {
   const q = Math.max(0, Math.floor(amountIn));
+  const slip = Math.min(Math.max(slippage, 0), MAX_SLIPPAGE);
   let gross = 0;
   if (q > 0 && pool.lEff > 0) {
     const u = (pool.y - pool.x) / pool.lEff;
@@ -138,7 +147,7 @@ export function quoteSell(pool: Pool, amountIn: number, side: Side, slippage = D
     gross,
     fee,
     output,
-    minOut: Math.floor(output * (1 - slippage)),
+    minOut: Math.floor(output * (1 - slip)),
     avgPrice: q > 0 ? output / q : 0,
   };
 }

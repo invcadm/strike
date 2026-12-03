@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { estimateSwapOutput, phi, phiInv } from "@pm-amm/sdk/math";
-import { poolAt, quoteBuy, quoteSell, sizeForPayout, yesPrice } from "./quote";
+import { poolAt, quoteBuy, quoteSell, sizeForPayout, yesPrice, MAX_SLIPPAGE } from "./quote";
 
 const U = 1_000_000;
 
@@ -32,7 +32,7 @@ describe("quote math", () => {
     expect(same.y).toBeCloseTo(p.y, 3);
   });
 
-  it("matches devnet simulateTransaction output for 10 mUSDC → YES", () => {
+  it("matches devnet simulateTransaction output for 10 USDC → YES", () => {
     // Raw market state + simulated swap output captured from devnet on 2026-12-01.
     const fixtures = [
       { lZero: 187456.6430228627, x: 33874735.96673391, y: 82077921.34559277, endTs: 1796418000, last: 1795884448, now: 1796139208, sim: 14737315 },
@@ -80,6 +80,14 @@ describe("quote math", () => {
 
   it("sizeForPayout returns null when the pool cannot deliver", () => {
     expect(sizeForPayout(pool(0.95, 100 * U), 1000 * U)).toBeNull();
+  });
+
+  it("clamps slippage to MAX_SLIPPAGE", () => {
+    const p = pool(0.3, 5000 * U);
+    const loose = quoteBuy(p, 10 * U, "yes", 0.9); // absurd input
+    const capped = quoteBuy(p, 10 * U, "yes", MAX_SLIPPAGE);
+    expect(loose.minOut).toBe(capped.minOut);
+    expect(quoteBuy(p, 10 * U, "yes").minOut).toBeGreaterThan(capped.minOut); // tighter default
   });
 
   it("sell then buy round-trips below the input (fee + spread)", () => {

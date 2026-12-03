@@ -1,4 +1,4 @@
-import { ASSETS, DEFAULT_WINDOW, FAST_WINDOW } from "@strike/sdk";
+import { ASSETS } from "@strike/sdk";
 import { Chain } from "./chain";
 import { e2e } from "./e2e";
 import { loadEnv } from "./env";
@@ -53,7 +53,6 @@ async function main() {
 
   switch (cmd) {
     case "init": {
-      const w = env.series === "fast" ? FAST_WINDOW : DEFAULT_WINDOW;
       if (await chain.exists(chain.ix.config)) {
         log.info(`config already exists at ${chain.ix.config.toBase58()}`);
         return;
@@ -62,11 +61,17 @@ async function main() {
         keeper: chain.keeperKey,
         collateralMint: env.collateralMint,
         allowedFeeds: env.assets.map((a) => ASSETS[a].feedId),
-        ...w,
-        maxConfBps: 50,
-        settleGraceSecs: 60,
-        fallbackDelaySecs: env.series === "fast" ? 3600 : 86_400,
+        bucketSecs: env.windowBucketSecs,
+        bucketCount: env.windowBucketCount,
+        minFilled: env.windowMinFilled,
+        maxConfBps: env.maxConfBps,
+        settleGraceSecs: env.settleGraceSecs,
+        fallbackDelaySecs: env.fallbackDelaySecs,
       });
+      log.info(
+        `init_config: ${env.windowBucketCount} buckets x ${env.windowBucketSecs}s, min_filled ${env.windowMinFilled}, ` +
+          `max_conf ${env.maxConfBps}bps, grace ${env.settleGraceSecs}s, fallback ${env.fallbackDelaySecs}s`,
+      );
       await chain.send("init_config", [ix]);
       return;
     }

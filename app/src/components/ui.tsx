@@ -1,7 +1,22 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
+/** Thin-ruled card, 4px radius — the reference site's `.card`. */
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-md border border-line bg-panel ${className}`}>{children}</section>;
+  return <section className={`rounded border border-line bg-panel ${className}`}>{children}</section>;
+}
+
+/** Four corner ticks, used on hero/feature blocks. */
+export function TickFrame({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const tick = "pointer-events-none absolute size-2.5 border-amber/70";
+  return (
+    <div className={`relative ${className}`}>
+      <span className={`${tick} -left-px -top-px border-l border-t`} aria-hidden />
+      <span className={`${tick} -right-px -top-px border-r border-t`} aria-hidden />
+      <span className={`${tick} -bottom-px -left-px border-b border-l`} aria-hidden />
+      <span className={`${tick} -bottom-px -right-px border-b border-r`} aria-hidden />
+      {children}
+    </div>
+  );
 }
 
 export function Eyebrow({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -12,9 +27,32 @@ export function PageHead({ eyebrow, title, children }: { eyebrow: string; title:
   return (
     <header className="mb-8 space-y-3 sm:mb-10">
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h1 className="font-display text-4xl leading-[1.05] tracking-tight sm:text-5xl">{title}</h1>
+      <h1 className="display text-4xl sm:text-5xl">{title}</h1>
       {children ? <div className="max-w-2xl text-[15px] leading-relaxed text-muted">{children}</div> : null}
     </header>
+  );
+}
+
+export function SectionHead({
+  eyebrow,
+  title,
+  children,
+  action,
+}: {
+  eyebrow?: string;
+  title: ReactNode;
+  children?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+      <div className="max-w-2xl space-y-2">
+        {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
+        <h2 className="text-2xl sm:text-3xl">{title}</h2>
+        {children ? <p className="text-sm leading-relaxed text-muted">{children}</p> : null}
+      </div>
+      {action}
+    </div>
   );
 }
 
@@ -41,28 +79,25 @@ export function Stat({
 /** label ........ value row, used by quote blocks. */
 export function Row({ label, value, strong = false }: { label: ReactNode; value: ReactNode; strong?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-1.5">
+    <div className="flex items-baseline justify-between gap-4 border-b border-line/60 py-1.5 last:border-0">
       <dt className="text-sm text-muted">{label}</dt>
       <dd className={`num text-right text-sm ${strong ? "text-fg" : "text-fg/85"}`}>{value}</dd>
     </div>
   );
 }
 
-type Tone = "amber" | "muted" | "good" | "bad" | "no";
+type Tone = "amber" | "muted" | "good" | "bad" | "no" | "blue";
 const TONES: Record<Tone, string> = {
-  amber: "border-amber/40 text-amber",
-  muted: "border-line-strong text-muted",
-  good: "border-good/40 text-good",
-  bad: "border-bad/40 text-bad",
-  no: "border-no/40 text-no",
+  amber: "chip amber",
+  muted: "chip",
+  good: "chip green",
+  bad: "chip red",
+  no: "chip blue",
+  blue: "chip blue",
 };
 
 export function Badge({ children, tone = "muted" }: { children: ReactNode; tone?: Tone }) {
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] ${TONES[tone]}`}>
-      {children}
-    </span>
-  );
+  return <span className={TONES[tone]}>{children}</span>;
 }
 
 export function Button({
@@ -71,9 +106,9 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "quiet" }) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40";
+    "inline-flex items-center justify-center gap-2 rounded px-4 py-2.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-40";
   const v = {
-    primary: "bg-amber text-ink hover:bg-[#ffc14d]",
+    primary: "bg-amber text-ink hover:brightness-110",
     ghost: "border border-line-strong text-fg hover:border-amber hover:text-amber",
     quiet: "text-muted hover:text-fg",
   }[variant];
@@ -89,7 +124,7 @@ export function Field({
   return (
     <label className="block space-y-1.5">
       <span className="eyebrow block">{label}</span>
-      <span className="flex items-center rounded border border-line-strong bg-ink focus-within:border-amber">
+      <span className="flex items-center rounded border border-line-strong bg-panel focus-within:border-amber">
         <input
           inputMode="decimal"
           autoComplete="off"
@@ -117,7 +152,11 @@ export function Segmented<T extends string>({
   return (
     <div className="space-y-1.5">
       <span className="eyebrow block">{label}</span>
-      <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-px overflow-hidden rounded border border-line-strong bg-line-strong">
+      <div
+        role="radiogroup"
+        aria-label={label}
+        className="grid auto-cols-fr grid-flow-col gap-px overflow-hidden rounded border border-line-strong bg-line-strong"
+      >
         {options.map((o) => (
           <button
             key={o.value}
@@ -127,7 +166,7 @@ export function Segmented<T extends string>({
             disabled={o.disabled}
             onClick={() => onChange(o.value)}
             className={`px-3 py-2 text-sm transition-colors disabled:cursor-not-allowed ${
-              value === o.value ? "bg-raise text-amber" : "bg-ink text-muted hover:text-fg"
+              value === o.value ? "bg-raise text-amber" : "bg-panel text-muted hover:text-fg"
             } disabled:text-dim disabled:hover:text-dim`}
           >
             {o.label}
@@ -141,8 +180,8 @@ export function Segmented<T extends string>({
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-md border border-dashed border-line-strong px-6 py-12 text-center">
-      <p className="font-display text-2xl italic">{title}</p>
+    <div className="rounded border border-dashed border-line-strong px-6 py-12 text-center">
+      <p className="font-display text-2xl">{title}</p>
       {children ? <div className="mx-auto mt-2 max-w-md text-sm text-muted">{children}</div> : null}
     </div>
   );
@@ -158,7 +197,12 @@ export function ErrorNote({ children }: { children: ReactNode }) {
 
 export function ExtLink({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={`underline decoration-line-strong underline-offset-4 hover:text-amber hover:decoration-amber ${className}`}>
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={`underline decoration-line-strong underline-offset-4 hover:text-amber hover:decoration-amber ${className}`}
+    >
       {children}
     </a>
   );

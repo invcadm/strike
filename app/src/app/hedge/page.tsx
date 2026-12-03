@@ -5,7 +5,7 @@ import { QuoteAge, RuleBox, TxNote } from "@/components/bits";
 import { NO_MARKETS } from "@/components/market-card";
 import { useMarkets, useSolPrice, useWallet } from "@/components/providers";
 import { Button, Empty, Eyebrow, Field, PageHead, Panel, Row, Segmented, Skeleton } from "@/components/ui";
-import { USDC_UNIT } from "@/lib/config";
+import { USDC_UNIT, IS_MAINNET } from "@/lib/config";
 import { parseNum, pct, units, usd, duration } from "@/lib/format";
 import { useNow } from "@/lib/hooks";
 import { impliedYes, isTradable, ruleText, strikeLabel, suggestStrike, utcStamp } from "@/lib/markets";
@@ -157,14 +157,14 @@ export default function HedgePage() {
           <div className="space-y-3 text-sm leading-relaxed text-muted">
             <Eyebrow>What you are buying</Eyebrow>
             <p>
-              YES tokens of a daily pm-AMM market. Each pays 1 mUSDC if the settlement rule resolves YES, nothing
+              YES tokens of a daily pm-AMM market. Each pays 1 USDC if the settlement rule resolves YES, nothing
               otherwise. The rule uses the median of Pyth prices recorded over 30 minutes after 20:00 UTC.
             </p>
             <p>
               <span className="text-fg">Basis risk:</span> your exchange liquidates on its own price at any moment. If
               SOL wicks below your level at 14:00 and recovers by 20:00, you can be liquidated while this pays nothing.
-              If SOL settles below the strike without touching your level, it pays anyway. This is a price market on
-              devnet, not insurance.
+              If SOL settles below the strike without touching your level, it pays anyway. This is a price market
+              {IS_MAINNET ? ", not insurance." : " on devnet, not insurance."}
             </p>
           </div>
         </div>
@@ -179,7 +179,7 @@ export default function HedgePage() {
             <>
               <div>
                 <p className="font-display text-2xl leading-tight">
-                  Pays <span className="num text-amber">{payoutRaw ? units(payoutRaw) : "—"}</span> mUSDC if SOL settles
+                  Pays <span className="num text-amber">{payoutRaw ? units(payoutRaw) : "—"}</span> USDC if SOL settles
                   below <span className="num">${strikeLabel(selected)}</span>
                 </p>
                 <p className="num mt-1 text-xs text-muted">
@@ -189,7 +189,7 @@ export default function HedgePage() {
 
               <Field
                 label="Payout"
-                suffix="mUSDC"
+                suffix="USDC"
                 value={payoutTouched ? payout : Number.isFinite(collN) ? String(collN) : ""}
                 onChange={(e) => {
                   setPayoutTouched(true);
@@ -200,13 +200,13 @@ export default function HedgePage() {
               />
 
               <dl className="rounded border border-line bg-ink px-3 py-1">
-                <Row label="Premium (you pay)" value={quote ? `${units(quote.amountIn)} mUSDC` : "—"} strong />
-                <Row label="Fee (2%, included)" value={quote ? `${units(quote.fee)} mUSDC` : "—"} />
+                <Row label="Premium (you pay)" value={quote ? `${units(quote.amountIn)} USDC` : "—"} strong />
+                <Row label="Fee (2%, included)" value={quote ? `${units(quote.fee)} USDC` : "—"} />
                 <Row label="Average price" value={quote ? `${quote.avgPrice.toFixed(4)} / token` : "—"} />
                 <Row label="Implied probability" value={pool ? pct(yesPrice(pool)) : "—"} />
-                <Row label="Max payout" value={quote ? `${units(quote.output)} mUSDC` : "—"} strong />
-                <Row label="Min payout (1% slippage)" value={quote ? `${units(quote.minOut)} mUSDC` : "—"} />
-                <Row label="Max loss" value={quote ? `${units(quote.amountIn)} mUSDC = premium` : "—"} />
+                <Row label="Max payout" value={quote ? `${units(quote.output)} USDC` : "—"} strong />
+                <Row label="Min payout (1% slippage)" value={quote ? `${units(quote.minOut)} USDC` : "—"} />
+                <Row label="Max loss" value={quote ? `${units(quote.amountIn)} USDC = premium` : "—"} />
               </dl>
               {pool && payoutRaw > 0 && !quote ? (
                 <p className="text-sm text-amber">The pool cannot fill this payout for less than the payout itself. Try a smaller amount.</p>
@@ -220,10 +220,10 @@ export default function HedgePage() {
                   : !payoutRaw
                     ? "Enter collateral or payout"
                     : quote && !canPay
-                      ? "Not enough mUSDC"
+                      ? "Not enough USDC"
                       : live.stale
                         ? "Refreshing quote…"
-                        : `Buy hedge for ${quote ? units(quote.amountIn) : "—"} mUSDC`}
+                        : `Buy hedge for ${quote ? units(quote.amountIn) : "—"} USDC`}
               </Button>
               <TxNote state={tx.state} onRequote={() => void live.refresh()} />
               {tx.state.kind === "done" ? (

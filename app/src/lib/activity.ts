@@ -1,6 +1,6 @@
 import { Connection, PublicKey } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
-import { MUSDC_MINT, STRIKE_PROGRAM_ID } from "./config";
+import { COLLATERAL_MINT, STRIKE_PROGRAM_ID } from "./config";
 import type { PmMarketState } from "./pm";
 
 /** Read amounts straight out of account data (no extra RPC per field). */
@@ -15,7 +15,7 @@ export function mintSupply(data: Buffer): bigint {
 const ui = (raw: bigint, decimals = 6) => Number(raw) / 10 ** decimals;
 
 export interface ActivityStats {
-  /** mUSDC currently locked in pm-AMM vaults for Strike markets. */
+  /** USDC currently locked in pm-AMM vaults for Strike markets. */
   liquidity: number;
   /** YES + NO tokens outstanding across those markets. */
   openInterest: number;
@@ -28,7 +28,7 @@ export interface ActivityStats {
 /** One batched read: vault balances, mint supplies and the fee account. */
 export async function fetchActivity(connection: Connection, pms: PmMarketState[]): Promise<ActivityStats> {
   const authority = PublicKey.findProgramAddressSync([new TextEncoder().encode("authority")], STRIKE_PROGRAM_ID)[0];
-  const feeAta = getAssociatedTokenAddressSync(MUSDC_MINT, authority, true);
+  const feeAta = getAssociatedTokenAddressSync(COLLATERAL_MINT, authority, true);
 
   const vaults = pms.map((p) => p.vault);
   const mints = pms.flatMap((p) => [p.yesMint, p.noMint]);

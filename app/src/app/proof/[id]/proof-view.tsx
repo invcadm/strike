@@ -16,7 +16,7 @@ import {
 import { PhaseBadge, RuleBox } from "@/components/bits";
 import { useWallet } from "@/components/providers";
 import { Badge, Empty, ErrorNote, Eyebrow, ExtLink, Skeleton, Stat } from "@/components/ui";
-import { solscanAccount } from "@/lib/config";
+import { solscanAccount, PUSH_ORACLE } from "@/lib/config";
 import { duration, hhmmss, usd } from "@/lib/format";
 import { useNow, usePoll } from "@/lib/hooks";
 import { buildViews, phaseOf, ruleText, strikeLabel, utcStamp } from "@/lib/markets";
@@ -159,7 +159,7 @@ export function ProofView({ id }: { id: string }) {
               <ExtLink href={solscanAccount(m.pmMarket)}>pm-AMM market</ExtLink>
             </li>
             <li>
-              <ExtLink href={solscanAccount(pythFeedAccount(s.feedId))}>Pyth {m.asset} feed</ExtLink>{" "}
+              <ExtLink href={solscanAccount(pythFeedAccount(s.feedId, 0, PUSH_ORACLE))}>Pyth {m.asset} feed</ExtLink>{" "}
               <span className="num text-[11px] text-dim">0x{s.feedId.slice(0, 10)}…</span>
             </li>
             <li>

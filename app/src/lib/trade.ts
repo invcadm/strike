@@ -21,13 +21,13 @@ function friendly(e: unknown): { slippage: boolean; msg: string } {
   const raw = e instanceof Error ? e.message : String(e);
   if (mapped) return { slippage: false, msg: `${mapped.name}${mapped.msg ? `: ${mapped.msg}` : ""}` };
   if (/insufficient (lamports|funds)|debit an account/i.test(raw))
-    return { slippage: false, msg: "Not enough devnet SOL for fees. The faucet tops up once per hour." };
+    return { slippage: false, msg: "Not enough SOL for fees." };
   if (/blockhash|block height exceeded|timed? ?out/i.test(raw))
     return { slippage: false, msg: "The transaction expired before it landed. Try again." };
   return { slippage: false, msg: raw.split("\n")[0].slice(0, 180) };
 }
 
-/** Signs with the burner. Never throws: the outcome lands in `state`. */
+/** Signs with the connected wallet. Never throws: the outcome lands in `state`. */
 export function useTx() {
   const { client } = useWallet();
   const after = useAfterTrade();

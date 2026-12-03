@@ -1,46 +1,88 @@
 import Link from "next/link";
-import { GITHUB_URL, MUSDC_MINT, PM_AMM_PROGRAM_ID, STRIKE_PROGRAM_ID, solscanAccount } from "@/lib/config";
+import { COLLATERAL_MINT, GITHUB_URL, IS_MAINNET, PM_AMM_PROGRAM_ID, STRIKE_PROGRAM_ID, solscanAccount } from "@/lib/config";
+import { Wordmark } from "./wordmark";
 
 const ids = [
   { label: "Strike program", id: STRIKE_PROGRAM_ID.toBase58() },
   { label: "pm-AMM program", id: PM_AMM_PROGRAM_ID.toBase58() },
-  { label: "mUSDC mint", id: MUSDC_MINT.toBase58() },
+  { label: "USDC mint", id: COLLATERAL_MINT.toBase58() },
 ];
+
+const PRODUCT = [
+  { href: "/hedge", label: "Hedge" },
+  { href: "/markets", label: "Markets" },
+  { href: "/portfolio", label: "Portfolio" },
+  { href: "/stats", label: "Settlement record" },
+];
+
+const READ = [
+  { href: "/markets", label: "Open markets" },
+  { href: "/stats", label: "Proofs and fees" },
+  { href: "/hedge", label: "How hedging works" },
+];
+
+function Col({ title, links }: { title: string; links: { href: string; label: string }[] }) {
+  return (
+    <div>
+      <p className="eyebrow">{title}</p>
+      <ul className="mt-3 space-y-2 text-sm">
+        {links.map((l) => (
+          <li key={l.label}>
+            <Link href={l.href} className="text-muted transition-colors hover:text-fg">
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export function Footer() {
   return (
-    <footer className="border-t border-line">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-[1fr_auto] sm:px-6">
-        <div className="space-y-3">
-          <p className="font-display text-2xl italic leading-none text-fg">Built on pm-AMM and Pyth.</p>
-          <p className="max-w-md text-sm text-muted">
-            Open-source settlement engine. Devnet only, test USDC, not insurance. A market pays a fixed amount if
-            its settlement rule resolves YES, and nothing otherwise.
-          </p>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <a href={GITHUB_URL} className="text-muted underline-offset-4 hover:text-fg hover:underline">
-              GitHub
+    <footer className="border-t border-line bg-panel">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1.4fr]">
+          <div className="space-y-3">
+            <Wordmark />
+            <p className="max-w-xs text-sm leading-relaxed text-muted">
+              An open-source Pyth settlement engine for pm-AMM. A market pays a fixed amount if its rule resolves YES,
+              and nothing otherwise. Not insurance.
+            </p>
+            <p className="num text-[11px] uppercase tracking-[0.14em] text-dim">
+              {IS_MAINNET ? "Mainnet beta" : "Devnet · test USDC"}
+            </p>
+          </div>
+
+          <Col title="Product" links={PRODUCT} />
+          <Col title="Read" links={READ} />
+
+          <div className="space-y-3">
+            <p className="eyebrow">Contracts</p>
+            <dl className="space-y-2 text-xs">
+              {ids.map((x) => (
+                <div key={x.id} className="grid gap-0.5">
+                  <dt className="text-dim">{x.label}</dt>
+                  <dd>
+                    <a href={solscanAccount(x.id)} className="num break-all text-muted hover:text-amber">
+                      {x.id}
+                    </a>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <a href={GITHUB_URL} className="inline-block text-sm text-muted underline-offset-4 hover:text-fg hover:underline">
+              Source on GitHub
             </a>
-            <Link href="/stats" className="text-muted underline-offset-4 hover:text-fg hover:underline">
-              Stats
-            </Link>
-            <Link href="/markets" className="text-muted underline-offset-4 hover:text-fg hover:underline">
-              Proofs
-            </Link>
           </div>
         </div>
-        <dl className="space-y-2 text-xs">
-          {ids.map((x) => (
-            <div key={x.id} className="grid gap-0.5">
-              <dt className="eyebrow">{x.label}</dt>
-              <dd>
-                <a href={solscanAccount(x.id)} className="num break-all text-muted hover:text-amber">
-                  {x.id}
-                </a>
-              </dd>
-            </div>
-          ))}
-        </dl>
+
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+          <p className="num text-[11px] uppercase tracking-[0.14em] text-dim">© 2026 Strike · MIT</p>
+          <p className="text-[11px] text-dim">
+            Contracts can expire worthless. Devnet only unless the banner says mainnet.
+          </p>
+        </div>
       </div>
     </footer>
   );

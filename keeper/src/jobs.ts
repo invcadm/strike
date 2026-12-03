@@ -8,6 +8,21 @@ import { planLadder, plannedExpiry } from "./schedule";
 const MAX_SPOT_AGE_SECS = 300;
 const OBS_PER_TX = 6;
 
+/**
+ * Rolling per-UTC-day seed budget. In-process only: a keeper restart resets it, so
+ * keep STRIKE_DAILY_SEED_CAP_USDC well below what you can afford to lose and pair
+ * it with an on-chain/keeper-wallet balance ceiling.
+ */
+let seedDay = new Date().toISOString().slice(0, 10);
+let seededTodayUsdc = 0;
+function rollSeedDay(): void {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== seedDay) {
+    seedDay = today;
+    seededTodayUsdc = 0;
+  }
+}
+
 let configCache: { maxConfBps: number } | null = null;
 async function maxConfBps(chain: Chain): Promise<number> {
   if (!configCache) {
@@ -76,6 +91,13 @@ async function seedIfEmpty(chain: Chain, pmMarket: import("@solana/web3.js").Pub
     log.info(`[dry-run] deposit ${chain.env.seedUsdc} mUSDC into ${name}`);
     return;
   }
+  rollSeedDay();
+  if (seededTodayUsdc + chain.env.seedUsdc > chain.env.dailySeedCapUsdc) {
+    log.warn(
+      `daily seed cap reached (${seededTodayUsdc}/${chain.env.dailySeedCapUsdc} USDC); skipping seed for ${name}`,
+    );
+    return;
+  }
   const m = await chain.pm.fetchMarket(pmMarket);
   if (BigInt(m.lZero.toString()) !== 0n) return;
   const ix = await chain.pm.ix.depositLiquidity({
@@ -84,6 +106,7 @@ async function seedIfEmpty(chain: Chain, pmMarket: import("@solana/web3.js").Pub
     amount: new BN(Math.round(chain.env.seedUsdc * 1e6)),
   });
   await chain.send(`seed ${chain.env.seedUsdc} mUSDC -> ${name}`, [ix], 1_400_000);
+  seededTodayUsdc += chain.env.seedUsdc;
 }
 
 /** Record push-feed updates into open observation windows. */

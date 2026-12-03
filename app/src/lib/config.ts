@@ -1,21 +1,42 @@
 import { PublicKey } from "@solana/web3.js";
-import { DEVNET_MUSDC_MINT, PM_AMM_PROGRAM_ID, STRIKE_PROGRAM_ID } from "@strike/sdk";
+import {
+  PM_AMM_PROGRAM_ID as PM_AMM_ID,
+  STRIKE_PROGRAM_ID as STRIKE_ID,
+  PYTH_PUSH_ORACLE_COMPAT,
+  PYTH_PUSH_ORACLE_CORE,
+  collateralMintFor,
+  resolveCluster,
+} from "@strike/sdk";
 
-export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL ?? "https://api.devnet.solana.com";
+const rawRpc = process.env.NEXT_PUBLIC_RPC_URL ?? "https://api.devnet.solana.com";
+export const RPC_URL = rawRpc;
+
+/** Explicit label wins; otherwise default to devnet (fail closed). */
+export const CLUSTER = resolveCluster(
+  process.env.NEXT_PUBLIC_SOLANA_CLUSTER ?? (/mainnet/i.test(rawRpc) ? "mainnet-beta" : "devnet"),
+);
+export const IS_MAINNET = CLUSTER === "mainnet-beta";
 
 /** Never poll the RPC faster than this. */
 export const POLL_MS = 15_000;
 /** Quotes older than this are refreshed before a trade can be sent. */
 export const QUOTE_MAX_AGE_MS = 15_000;
 
-export const BURNER_STORAGE_KEY = "strike";
 export const GITHUB_URL = process.env.NEXT_PUBLIC_GITHUB_URL ?? "https://github.com/your-org/strike";
 
 export const USDC_DECIMALS = 6;
 export const USDC_UNIT = 10 ** USDC_DECIMALS;
 
-export { DEVNET_MUSDC_MINT as MUSDC_MINT, PM_AMM_PROGRAM_ID, STRIKE_PROGRAM_ID };
+/** Collateral for the active cluster (mock USDC on devnet, real USDC on mainnet). */
+export const COLLATERAL_MINT = collateralMintFor(CLUSTER);
+
+/** Pyth push oracle that publishes the feeds on this cluster. */
+export const PUSH_ORACLE = IS_MAINNET ? PYTH_PUSH_ORACLE_CORE : PYTH_PUSH_ORACLE_COMPAT;
+
+export { PM_AMM_ID as PM_AMM_PROGRAM_ID, STRIKE_ID as STRIKE_PROGRAM_ID };
 
 export const solscanAccount = (addr: PublicKey | string) =>
-  `https://solscan.io/account/${typeof addr === "string" ? addr : addr.toBase58()}?cluster=devnet`;
-export const solscanTx = (sig: string) => `https://solscan.io/tx/${sig}?cluster=devnet`;
+  `https://solscan.io/account/${typeof addr === "string" ? addr : addr.toBase58()}${
+    IS_MAINNET ? "" : "?cluster=devnet"
+  }`;
+export const solscanTx = (sig: string) => `https://solscan.io/tx/${sig}${IS_MAINNET ? "" : "?cluster=devnet"}`;

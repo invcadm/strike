@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  typescript:
+    name: TypeScript (sdk, keeper, app)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: SDK — typecheck, test, build
+        run: |
+          pnpm --filter @strike/sdk typecheck
+          pnpm --filter @strike/sdk test
+          pnpm --filter @strike/sdk build
+
+      - name: Keeper — typecheck, test, build
+        run: |
+          pnpm --filter @strike/keeper typecheck
+          pnpm --filter @strike/keeper test
+          pnpm --filter @strike/keeper build
+
+      - name: App — typecheck, test, lint, build
+        run: |
+          pnpm --filter @strike/app typecheck
+          pnpm --filter @strike/app test
+          pnpm --filter @strike/app lint
+          pnpm --filter @strike/app build
+
+      - name: Dependency audit
+        run: |
+          echo "== production (critical blocks CI) =="
+          pnpm audit --prod --audit-level=critical
+          echo "== full audit (informational; accepted risks are documented in SECURITY.md) =="
+          pnpm audit || true
+
+  rust:
+    name: Rust unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run unit tests
+        run: cargo test -p strike --lib
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+
+# Not in CI: `bash scripts/test-program.sh` (LiteSVM integration). It needs the
+# Anchor-built program plus the devnet fixtures in tests/fixtures. Run it locally:
+#   wsl -e bash /mnt/e/hackathon/scripts/wsl.sh anchor build --arch v0
+#   wsl -e bash /mnt/e/hackathon/scripts/wsl.sh bash scripts/test-program.sh
