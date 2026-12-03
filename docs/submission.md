@@ -41,7 +41,7 @@ pm-AMM markets are resolved by whoever created them. Strike replaces that with a
 
 **Built on.** pm-AMM (market engine, MIT), Pyth (price feeds, `PriceUpdateV2`), and pm-AMM's burner-wallet kit. Strike adds the settlement program, the keeper, the SDK, the app, 21 integration tests against the real pm-AMM and Metaplex binaries via LiteSVM, and an audit script that recomputes every verdict from on-chain data.
 
-**What's real / what isn't.** Devnet only, test USDC. Liquidity is house money seeded by the keeper, not external LPs. A gated admin `fallback_settle` exists for windows that fail to collect enough observations (1-day delay, emits an event, marked in the UI). No audit; pm-AMM itself has a single upgrade authority. The hedge form takes manual position input; it does not read Jupiter Perps yet.
+**What's real / what isn't.** Devnet only, test USDC. Four markets created, all four settled by the keeper and all four verified by an independent script that recomputes each verdict from on-chain bucket data; two of them were settled by a hosted keeper with no manual steps at all. Currently no market is open: the keeper wallet is out of devnet SOL and one series costs ~0.23 SOL, so the 2026-12-03 series cannot be created until it is topped up. Liquidity is house money seeded by the keeper, not external LPs. A gated admin `fallback_settle` exists for windows that fail to collect enough observations (1-day delay, emits an event, marked in the UI). No audit; pm-AMM itself has a single upgrade authority. The hedge form takes manual position input; it does not read Jupiter Perps yet.
 
 ## Bounty note (pm-AMM / PREDICT)
 
