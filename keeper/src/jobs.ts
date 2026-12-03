@@ -88,7 +88,7 @@ export async function createSeries(chain: Chain): Promise<void> {
 
 async function seedIfEmpty(chain: Chain, pmMarket: import("@solana/web3.js").PublicKey, name: string) {
   if (chain.env.dryRun && !(await chain.exists(pmMarket))) {
-    log.info(`[dry-run] deposit ${chain.env.seedUsdc} mUSDC into ${name}`);
+    log.info(`[dry-run] deposit ${chain.env.seedUsdc} ${chain.env.collateralSymbol} into ${name}`);
     return;
   }
   rollSeedDay();
@@ -105,7 +105,7 @@ async function seedIfEmpty(chain: Chain, pmMarket: import("@solana/web3.js").Pub
     market: pmMarket,
     amount: new BN(Math.round(chain.env.seedUsdc * 1e6)),
   });
-  await chain.send(`seed ${chain.env.seedUsdc} mUSDC -> ${name}`, [ix], 1_400_000);
+  await chain.send(`seed ${chain.env.seedUsdc} ${chain.env.collateralSymbol} -> ${name}`, [ix], 1_400_000);
   seededTodayUsdc += chain.env.seedUsdc;
 }
 
@@ -161,8 +161,8 @@ export async function monitor(chain: Chain): Promise<void> {
   ]);
   const open = markets.filter((m) => m.status === STATUS_OPEN).length;
   log.info(
-    `monitor: keeper ${(sol / LAMPORTS_PER_SOL).toFixed(3)} SOL, ${usdc} mUSDC; authority ${(auth / LAMPORTS_PER_SOL).toFixed(3)} SOL; markets ${markets.length} (${open} open)`,
+    `monitor: keeper ${(sol / LAMPORTS_PER_SOL).toFixed(3)} SOL, ${usdc} ${chain.env.collateralSymbol}; authority ${(auth / LAMPORTS_PER_SOL).toFixed(3)} SOL; markets ${markets.length} (${open} open)`,
   );
   if (sol < 0.5 * LAMPORTS_PER_SOL) log.warn("keeper SOL low (<0.5)");
-  if (usdc < chain.env.seedUsdc) log.warn(`keeper mUSDC below one seed (${chain.env.seedUsdc})`);
+  if (usdc < chain.env.seedUsdc) log.warn(`keeper ${chain.env.collateralSymbol} below one seed (${chain.env.seedUsdc})`);
 }

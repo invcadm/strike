@@ -27,6 +27,20 @@ closed to devnet.
   `target/deploy/strike-keypair.json` for the build.
 - Never commit keypairs. `keys/` and `.env*` are gitignored.
 
+### Preflight and funding
+
+```bash
+wsl -e bash /mnt/e/hackathon/scripts/wsl.sh bash scripts/mainnet-preflight.sh
+```
+
+Read-only: prints public keys, mainnet balances, whether the program exists, and
+checks pm-AMM / USDC / Pyth. If it reports 0 SOL, fund the deploy wallet before
+continuing.
+
+Fund the deploy wallet (`keys/keeper.json`, `F9kanpnEoV7yBvqnWyPPoPDZ9SX8G6N5EVqm8vjuTqpe`)
+with **≥ 3.5 SOL** for the peak (buffer + programdata). About 1.7 SOL is net after
+the buffer refunds; keep headroom for `init` and the first markets.
+
 ## 2. Build and deploy the program
 
 ```bash

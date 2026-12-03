@@ -40,6 +40,7 @@ Strike: Pyth settlement engine for pm-AMM (Solana devnet). `README.md` is the ca
 - App: `pnpm --filter @strike/app dev | build | typecheck | test | lint`. `NEXT_PUBLIC_RPC_URL`/`NEXT_PUBLIC_GITHUB_URL`/`NEXT_PUBLIC_SOLANA_CLUSTER` are inlined at build time. Wallet = `@solana/wallet-adapter` (see `app/src/lib/useStrikeWallet.ts`); there is no burner or `/api/drip`.
 - Deploy to devnet (build keeper first): `wsl -e bash /mnt/e/hackathon/scripts/wsl.sh bash scripts/deploy-devnet.sh` (deploys, then `init_config`).
 - Deploy to mainnet: `CONFIRM_MAINNET=1 wsl -e bash /mnt/e/hackathon/scripts/wsl.sh bash scripts/deploy-mainnet.sh` (refuses without the env var; real SOL, ~1.7 SOL net).
+- Mainnet preflight (read-only): `wsl -e bash /mnt/e/hackathon/scripts/wsl.sh bash scripts/mainnet-preflight.sh`.
 - Audit/ops scripts: `node scripts/verify-settlement.cjs` (recompute verdicts from on-chain buckets), `node scripts/metrics.cjs`, `node scripts/devnet-status.cjs`, `node scripts/test-drip.cjs`.
 - Spikes: `node scripts/spikes/a4-slippage.cjs [--md]`, `node scripts/spikes/a3-feeds.cjs devnet`, `node scripts/spikes/a3-cadence.cjs 600 compat`
 - Refresh devnet fixtures (pm-AMM/Metaplex .so, Pyth accounts): `node scripts/dump-fixtures.cjs`

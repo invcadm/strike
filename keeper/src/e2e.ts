@@ -131,6 +131,6 @@ export async function e2e(chain: Chain): Promise<void> {
   const before = BigInt((await chain.conn.getTokenAccountBalance(chain.ata(winner.publicKey))).value.amount);
   await chain.send("e2e claim", [await chain.pm.ix.claimWinnings({ signer: winner.publicKey, market: pmMarket })], 400_000, [winner]);
   const after = BigInt((await chain.conn.getTokenAccountBalance(chain.ata(winner.publicKey))).value.amount);
-  assert(after - before === tokens, `winner received ${tokens} raw mUSDC for ${tokens} winning tokens`);
+  assert(after - before === tokens, `winner received ${tokens} raw collateral units for ${tokens} winning tokens`);
   log.info(`E2E PASSED: ${entry.name} median=${median} side=${view.winningSide} proof=${sm.toBase58()}`);
 }

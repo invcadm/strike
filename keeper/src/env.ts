@@ -10,6 +10,7 @@ export interface KeeperEnv {
   rpcFallbackUrl: string;
   keeper: Keypair;
   collateralMint: PublicKey;
+  collateralSymbol: string;
   assets: Asset[];
   series: Series;
   /** Daily expiry hour (UTC). */
@@ -143,6 +144,7 @@ export function loadEnv(argv = process.argv.slice(2), env = process.env): Keeper
       env.RPC_FALLBACK_URL ?? (mainnet ? "https://api.mainnet-beta.solana.com" : "https://api.devnet.solana.com"),
     keeper: loadKeypair(env.KEEPER_KEYPAIR_JSON ?? env.KEEPER_KEYPAIR ?? path.join(root, "keys", "keeper.json"), root),
     collateralMint: new PublicKey(env.COLLATERAL_MINT ?? collateralMintFor(cluster).toBase58()),
+    collateralSymbol: mainnet ? "USDC" : "mUSDC",
     assets: (opt("assets") ?? env.STRIKE_ASSETS ?? "SOL").split(",") as Asset[],
     series,
     dailyHourUtc: Number(env.STRIKE_DAILY_HOUR_UTC ?? 20),
