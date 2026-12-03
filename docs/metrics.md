@@ -1,12 +1,12 @@
 # Metrics snapshot
 
-Source: `node scripts/metrics.cjs` (on-chain state, no indexer). Snapshot **2026-12-02 14:30 UTC**, devnet, test USDC.
+Source: `node scripts/metrics.cjs` (on-chain state, no indexer). Snapshot **2026-12-03 03:10 UTC**, devnet, test USDC.
 
 | Metric | Value |
 |---|---|
 | Markets created | 4 |
-| Markets settled | 3 (all by the keeper, zero fallback) |
-| Markets open | 1 |
+| Markets settled | 4 (all by the keeper, zero fallback, 2 fully unattended) |
+| Markets open | 0 (keeper out of SOL to create the next series) |
 | Fallback settlements | 0 |
 | Seed liquidity locked | 1,009.80 mUSDC |
 | YES token supply outstanding | 88.76 |

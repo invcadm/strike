@@ -19,9 +19,10 @@ Every settled market, with the on-chain evidence. Refresh with `node scripts/dev
 |---|---|---|---|---|---|---|
 | SOL<72.25 | 10:10–10:40 | 15/15 | $72.2922 | **NO** | resolved NO | keeper (`ft14huGA…`) |
 | SOL<72.18 | 10:10–10:40 | 15/15 | $72.2922 | **NO** | resolved NO | keeper (`57cKX7EY…`) |
-| SOL<72.30 | 13:46–14:16 | 15/15 | $72.3628 | **NO** | resolved NO | **hosted keeper, fully unattended** (`4nSPwoYd…`) |
+| SOL<72.30 | 13:46–14:16 | 15/15 | $72.3628 | **NO** | resolved NO | **hosted keeper, unattended** (`4nSPwoYd…`) |
+| SOL<70.50 | 20:00–20:30 | 15/15 | $72.5968 | **NO** | resolved NO | **hosted keeper, unattended** (`2UtayUVD…`) |
 
-The third one is the important one: the Railway keeper created nothing, but observed all 15 buckets and called `settle()` with no human in the loop, 32 minutes after the window opened. Its logs show 15 `observe` txs then one `settle` tx.
+The last two are the important ones: the Railway keeper recorded 15 buckets and called `settle()` with no human in the loop — the daily market at 20:31:16 UTC, 31 minutes after its window opened. Its logs show the `observe` transactions then the `settle` transaction.
 
 - Proof page: `https://hackathon-production-c05175ae.up.railway.app/proof/FznLZmpHLMwcpqQtmRj9aYNXKdupd4AXugdRvbv2ZLpk`
 - StrikeMarket addresses: `AUG4K3Fb…`, `FLp4aD9L…`, `B3CKJmmp…`
@@ -40,7 +41,9 @@ The third one is the important one: the Railway keeper created nothing, but obse
 |---|---|---|---|
 | 1 | 2026-12-02 10:10–10:40 UTC | fast series, workstation keeper, settle run by hand | settled NO (2 markets), verified |
 | 2 | 2026-12-02 13:46–14:16 UTC | fast series, **hosted keeper, zero manual steps** | settled NO, verified |
-| 3 | 2026-12-02 20:00–20:30 UTC | daily series, hosted keeper | pending |
+| 3 | 2026-12-02 20:00–20:30 UTC | **daily series, hosted keeper, zero manual steps** | settled NO, verified |
+
+**Blocked:** new series from 2026-12-03 onward. The keeper wallet holds 0.009 SOL and one series costs ~0.23 SOL (rent + fees); it logs `createSeries: skipping SOL, need ~0.230 SOL, have 0.009`. No faucet works headlessly any more (see `docs/devnet.md`).
 
 ## Live daily series
 
