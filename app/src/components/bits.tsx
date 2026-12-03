@@ -47,12 +47,41 @@ export function QuoteAge({ ageMs, stale }: { ageMs: number; stale: boolean }) {
   );
 }
 
-export function TxNote({ state, onRequote }: { state: TxState; onRequote?: () => void }): ReactNode {
+export function TxNote({
+  state,
+  onRequote,
+  onRecover,
+}: {
+  state: TxState;
+  onRequote?: () => void;
+  onRecover?: () => void;
+}): ReactNode {
   switch (state.kind) {
     case "idle":
       return null;
     case "pending":
       return <p className="text-sm text-muted">{state.label}: signing and sending…</p>;
+    case "uncertain":
+      return (
+        <div className="space-y-1 text-sm text-amber">
+          <p>Transaction submitted; confirmation is unknown. Check its status before retrying.</p>
+          <p>
+            <a
+              href={solscanTx(state.submission.signature)}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-4"
+            >
+              View transaction
+            </a>
+            {onRecover ? (
+              <button type="button" onClick={onRecover} className="ml-3 underline underline-offset-4">
+                Check status
+              </button>
+            ) : null}
+          </p>
+        </div>
+      );
     case "done":
       return (
         <p className="text-sm text-good">

@@ -14,6 +14,7 @@ import {
   PYTH_PUSH_ORACLE_COMPAT,
   PYTH_PUSH_ORACLE_CORE,
   PriceUpdateV2,
+  GENESIS_HASH_FOR,
   StrikeIx,
   decodePriceUpdateV2,
   pythFeedAccount,
@@ -28,8 +29,31 @@ const anchor = require("@anchor-lang/core");
 const { PmAmmClient } = require("@pm-amm/sdk");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const spl = require("@solana/spl-token");
+const bs58 = require("bs58");
+const encodeSignature = (bytes: Uint8Array): string => (bs58.encode ?? bs58.default.encode)(bytes);
 
 export const BN = anchor.BN;
+
+export interface SubmissionReceipt {
+  signature: string;
+  blockhash: string;
+  lastValidBlockHeight: number;
+}
+
+export class TransactionSubmissionError extends Error {
+  constructor(
+    readonly submission: SubmissionReceipt,
+    readonly original: unknown,
+  ) {
+    super(`submission ${submission.signature} unresolved: ${(original as Error)?.message ?? original}`, { cause: original });
+    this.name = "TransactionSubmissionError";
+  }
+}
+
+export interface SubmissionRecovery {
+  state: "confirmed" | "failed" | "expired" | "pending";
+  error?: unknown;
+}
 
 const RETRYABLE = /429|Too Many|timeout|timed out|ECONNRESET|fetch failed|503|502|blockhash not found|Blockhash not found|block height exceeded/i;
 
@@ -72,6 +96,7 @@ export interface StrikeMarketView {
   bucketSecs: number;
   bucketCount: number;
   minFilled: number;
+  maxConfBps: number;
   settleGraceSecs: number;
   fallbackDelaySecs: number;
   prices: bigint[];
@@ -98,6 +123,7 @@ export function toView(address: PublicKey, a: any): StrikeMarketView {
     bucketSecs: a.bucketSecs,
     bucketCount: a.bucketCount,
     minFilled: a.minFilled,
+    maxConfBps: a.maxConfBps,
     settleGraceSecs: a.settleGraceSecs,
     fallbackDelaySecs: a.fallbackDelaySecs,
     prices: a.prices.map((p: { toString(): string }) => BigInt(p.toString())),
@@ -130,6 +156,37 @@ export class Chain {
 
   get keeperKey() {
     return this.env.keeper.publicKey;
+  }
+
+  /** Fail closed before any write: a custom RPC hostname is not proof of cluster. */
+  async assertCluster(): Promise<void> {
+    const expected = GENESIS_HASH_FOR[this.env.cluster];
+    const check = async (label: string, conn: Connection) => {
+      const actual = await conn.getGenesisHash();
+      if (actual !== expected) {
+        throw new Error(`RPC cluster mismatch in ${label}: expected ${this.env.cluster} genesis ${expected}, got ${actual}`);
+      }
+    };
+    await check("RPC_URL", this.conn);
+    if (this.fallback && this.fallback !== this.conn) await check("RPC_FALLBACK_URL", this.fallback);
+  }
+
+  /** Resolve an ambiguous send without rebuilding its instruction. */
+  async recoverSubmission(submission: SubmissionReceipt): Promise<SubmissionRecovery> {
+    return withRetry("recover submission", async (attempt) => {
+      const conn = attempt >= 2 ? this.fallback : this.conn;
+      const response = await conn.getSignatureStatuses([submission.signature], { searchTransactionHistory: true });
+      const status = response.value[0];
+      if (status?.err) return { state: "failed", error: status.err };
+      if (status && (status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized")) {
+        return { state: "confirmed" };
+      }
+      if (!status) {
+        const height = await conn.getBlockHeight("confirmed");
+        if (height > submission.lastValidBlockHeight) return { state: "expired" };
+      }
+      return { state: "pending" };
+    });
   }
 
   async now(): Promise<number> {
@@ -193,29 +250,64 @@ export class Chain {
     }
   }
 
-  /** Send with retry. In dry-run mode, only prints the planned instructions. */
-  async send(label: string, ixs: TransactionInstruction[], cu = 400_000, extraSigners: Keypair[] = []): Promise<string | null> {
+  /**
+   * Send with retry for idempotent instructions. Non-idempotent transfers/deposits
+   * must pass `retry: false`; their submitted signature is logged before confirmation.
+   */
+  async send(
+    label: string,
+    ixs: TransactionInstruction[],
+    cu = 400_000,
+    extraSigners: Keypair[] = [],
+    opts: {
+      retry?: boolean;
+      onSubmitted?: (submission: SubmissionReceipt) => void | Promise<void>;
+      signers?: Keypair[];
+    } = {},
+  ): Promise<string | null> {
     if (this.env.dryRun) {
       log.info(`[dry-run] ${label}: ${ixs.map((i) => describeIx(i)).join(" | ")}`);
       return null;
     }
     const payer = extraSigners[0] ?? this.env.keeper;
-    return withRetry(label, async (attempt) => {
-      const conn = attempt >= 2 ? this.fallback : this.conn;
-      const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
-      const tx = new Transaction({ feePayer: payer.publicKey, blockhash, lastValidBlockHeight });
-      tx.add(
-        ComputeBudgetProgram.setComputeUnitLimit({ units: cu }),
-        ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 10_000 }),
-        ...ixs,
-      );
-      tx.sign(...(extraSigners.length ? extraSigners : [this.env.keeper]));
-      const sig = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false, maxRetries: 3 });
-      const res = await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
-      if (res.value.err) throw new Error(`${label} failed: ${JSON.stringify(res.value.err)} ${sig}`);
-      log.info(`${label}: ${sig}`);
-      return sig;
-    });
+    return withRetry(
+      label,
+      async (attempt) => {
+        const conn = attempt >= 2 ? this.fallback : this.conn;
+        const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+        const tx = new Transaction({ feePayer: payer.publicKey, blockhash, lastValidBlockHeight });
+        tx.add(
+          ComputeBudgetProgram.setComputeUnitLimit({ units: cu }),
+          ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 10_000 }),
+          ...ixs,
+        );
+        const signers = new Map<PublicKey, Keypair>([[payer.publicKey, payer]]);
+        for (const signer of [...extraSigners, ...(opts.signers ?? [])]) signers.set(signer.publicKey, signer);
+        tx.sign(...signers.values());
+        if (!tx.signature) throw new Error(`${label}: missing signature after signing`);
+        const submission: SubmissionReceipt = {
+          signature: encodeSignature(tx.signature),
+          blockhash,
+          lastValidBlockHeight,
+        };
+        // Persist non-idempotent intent before validator submission. A crash after
+        // this point can recover by signature instead of blindly depositing again.
+        await opts.onSubmitted?.(submission);
+        log.info(`${label}: prepared ${submission.signature}`);
+        try {
+          const sig = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false, maxRetries: 3 });
+          if (sig !== submission.signature) throw new Error(`${label}: RPC returned different signature ${sig}`);
+          log.info(`${label}: submitted ${sig}`);
+          const res = await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+          if (res.value.err) throw new Error(`${label} failed: ${JSON.stringify(res.value.err)} ${sig}`);
+          log.info(`${label}: confirmed ${sig}`);
+          return sig;
+        } catch (e) {
+          throw new TransactionSubmissionError(submission, e);
+        }
+      },
+      opts.retry === false ? 1 : 4,
+    );
   }
 }
 

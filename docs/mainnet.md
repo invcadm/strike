@@ -1,8 +1,14 @@
 # Mainnet runbook
 
-Status: **not launched.** This is the procedure and the gate list for a public
-mainnet-beta launch. The burner wallet and the SOL drip have been removed; read
-`SECURITY.md` for the remaining gate items.
+Status: **app in production; protocol not launched.** The web app and keeper point
+at mainnet-beta, but the Strike program is not deployed, both keeper balances are
+zero and there are no markets. Pyth historical backfill is configured but the
+provider currently returns HTTP 429 for the supplied key, so backfill remains
+unverified. Distributed RPC rate limiting and a persistent keeper volume are not
+configured. Do not describe this state as a live real-money market launch.
+
+This is the procedure and gate list for the actual protocol launch. The burner
+wallet and SOL drip have been removed; read `SECURITY.md` for remaining gates.
 
 ## What differs from devnet
 
@@ -60,8 +66,12 @@ Incident controls: `node keeper/dist/index.js pause` / `unpause`.
 # Windows host: run the toolchain in WSL
 wsl -e bash /mnt/e/hackathon/scripts/wsl.sh anchor build --arch v0
 
+# Required before deployment; also export the reviewed settlement limits from §3.
+export STRIKE_CLUSTER=mainnet-beta
+export COLLATERAL_MINT=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
+
 # mainnet SOL budget: ~3.5 SOL peak while the buffer exists, ~1.7 SOL net after refund
-wsl -e bash /mnt/e/hackathon/scripts/wsl.sh bash scripts/deploy-mainnet.sh
+CONFIRM_MAINNET=1 wsl -e bash /mnt/e/hackathon/scripts/wsl.sh bash scripts/deploy-mainnet.sh
 ```
 
 `scripts/deploy-devnet.sh` is devnet-only; use `scripts/deploy-mainnet.sh` (it
@@ -69,8 +79,9 @@ checks the balance, deploys with `solana program deploy`, then runs `init`).
 
 ## 3. Init the settlement config
 
-Config is **immutable after `init`** (`update_config` only covers a few fields),
-so set the limits deliberately:
+Settlement limits are copied into each market at creation, but global config is
+**admin-mutable**. Treat it as locked after `init`: changing `pm_amm_program` or
+collateral can break existing markets. Set and verify limits deliberately:
 
 ```bash
 export RPC_URL=https://api.mainnet-beta.solana.com
@@ -102,6 +113,22 @@ if the seed exceeds its ceiling.
 
 The daily seed counter is in-process; a restart resets it. Keep the keeper
 wallet's USDC balance itself at or below the daily cap you can afford.
+
+Set `STRIKE_PENDING_SEEDS_PATH` and `STRIKE_SPEND_LEDGER_PATH` on a persistent,
+keeper-writable volume (defaults under `keeper/`). Deposit receipts are written
+**before** submission and recovered by signature before any later deposit. Spend
+is idempotent per UTC day and market, so restarting does not reset the daily cap.
+Losing the pending file while a deposit is unresolved removes duplicate-spend
+protection; do not run multiple keeper writers against one ledger.
+
+### Oracle recovery
+
+Set `PYTH_API_KEY` to enable signed historical backfill (default endpoint
+`https://pyth.dourolabs.app/hermes`; override with `PYTH_HERMES_URL`). Every minute
+the keeper fills missing completed buckets by posting a verified historical Pyth
+update through the receiver and calling `record_observation` atomically. Without
+the key, backfill is disabled and liveness depends on the push feed and keeper
+uptime.
 
 ## 5. App
 

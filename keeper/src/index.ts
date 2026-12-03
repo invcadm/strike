@@ -1,5 +1,6 @@
 import { PublicKey } from "@solana/web3.js";
 import { ASSETS } from "@strike/sdk";
+import { backfillObservations } from "./backfill";
 import { Chain } from "./chain";
 import { e2e } from "./e2e";
 import { loadEnv } from "./env";
@@ -54,6 +55,7 @@ async function main() {
   log.info(
     `keeper ${chain.keeperKey.toBase58()} series=${env.series} assets=${env.assets.join(",")} seed=${env.seedUsdc} rpc=${env.rpcUrl}${env.dryRun ? " DRY-RUN" : ""}`,
   );
+  if (cmd !== "status" && cmd !== "e2e") await chain.assertCluster();
 
   switch (cmd) {
     case "init": {
@@ -115,6 +117,8 @@ async function main() {
       if (env.createEnabled) every("create", env.createEveryMs, () => createSeries(chain));
       else log.info("create job disabled (--no-create)");
       every("observe", env.observeEveryMs, () => observe(chain));
+      if (env.hermesUrl && env.hermesApiKey) every("backfill", 60_000, () => backfillObservations(chain));
+      else log.warn("historical observation backfill disabled: set PYTH_API_KEY (and optional PYTH_HERMES_URL)");
       every("settle", env.settleEveryMs, () => settle(chain));
       every("monitor", env.monitorEveryMs, () => monitor(chain));
       return new Promise(() => undefined);

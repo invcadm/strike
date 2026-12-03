@@ -1,36 +1,14 @@
 import { LAMPORTS_PER_SOL, SystemProgram } from "@solana/web3.js";
 import { ASSETS, STATUS_OPEN, filledCount } from "@strike/sdk";
-import { BN, Chain } from "./chain";
+import { BN, Chain, TransactionSubmissionError } from "./chain";
+import { clearPendingSeed, creditSeed, readPendingSeeds, savePendingSeed, spentOnDay } from "./ledger";
 import { log } from "./log";
 import { inWindow, planObservations, planSettlements, FeedSample } from "./plan";
 import { planLadder, plannedExpiry } from "./schedule";
 
 const MAX_SPOT_AGE_SECS = 300;
 const OBS_PER_TX = 6;
-
-/**
- * Rolling per-UTC-day seed budget. In-process only: a keeper restart resets it, so
- * keep STRIKE_DAILY_SEED_CAP_USDC well below what you can afford to lose and pair
- * it with an on-chain/keeper-wallet balance ceiling.
- */
-let seedDay = new Date().toISOString().slice(0, 10);
-let seededTodayUsdc = 0;
-function rollSeedDay(): void {
-  const today = new Date().toISOString().slice(0, 10);
-  if (today !== seedDay) {
-    seedDay = today;
-    seededTodayUsdc = 0;
-  }
-}
-
-let configCache: { maxConfBps: number } | null = null;
-async function maxConfBps(chain: Chain): Promise<number> {
-  if (!configCache) {
-    const c = await chain.program.account.config.fetch(chain.ix.config);
-    configCache = { maxConfBps: c.maxConfBps };
-  }
-  return configCache.maxConfBps;
-}
+const utcDay = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
 
 /** Create today's (or the next fast) series if missing, then seed liquidity. Idempotent. */
 export async function createSeries(chain: Chain): Promise<void> {
@@ -86,16 +64,35 @@ export async function createSeries(chain: Chain): Promise<void> {
   }
 }
 
-async function seedIfEmpty(chain: Chain, pmMarket: import("@solana/web3.js").PublicKey, name: string) {
+export async function seedIfEmpty(chain: Chain, pmMarket: import("@solana/web3.js").PublicKey, name: string) {
   if (chain.env.dryRun && !(await chain.exists(pmMarket))) {
     log.info(`[dry-run] deposit ${chain.env.seedUsdc} ${chain.env.collateralSymbol} into ${name}`);
     return;
   }
-  rollSeedDay();
-  if (seededTodayUsdc + chain.env.seedUsdc > chain.env.dailySeedCapUsdc) {
-    log.warn(
-      `daily seed cap reached (${seededTodayUsdc}/${chain.env.dailySeedCapUsdc} USDC); skipping seed for ${name}`,
-    );
+  const key = pmMarket.toBase58();
+  const day = utcDay();
+
+  // A previous signed deposit must reach a terminal chain result before any new
+  // deposit is considered. Receipts and spend survive process/container restarts.
+  const previous = readPendingSeeds(chain.env.pendingSeedPath)[key];
+  if (previous) {
+    const recovery = await chain.recoverSubmission(previous.receipt);
+    if (recovery.state === "confirmed") {
+      creditSeed(chain.env.spendLedgerPath, key, previous.day, previous.amountUsdc);
+      clearPendingSeed(chain.env.pendingSeedPath, key);
+      log.info(`seed ${name}: previous submission ${previous.receipt.signature} confirmed`);
+    } else {
+      if (recovery.state !== "pending") clearPendingSeed(chain.env.pendingSeedPath, key);
+      log.warn(
+        `seed ${name}: previous submission ${previous.receipt.signature} is ${recovery.state}; no new deposit this run`,
+      );
+    }
+    return;
+  }
+
+  const spentToday = spentOnDay(chain.env.spendLedgerPath);
+  if (spentToday + chain.env.seedUsdc > chain.env.dailySeedCapUsdc) {
+    log.warn(`daily seed cap reached (${spentToday}/${chain.env.dailySeedCapUsdc} USDC); skipping seed for ${name}`);
     return;
   }
   const m = await chain.pm.fetchMarket(pmMarket);
@@ -105,8 +102,29 @@ async function seedIfEmpty(chain: Chain, pmMarket: import("@solana/web3.js").Pub
     market: pmMarket,
     amount: new BN(Math.round(chain.env.seedUsdc * 1e6)),
   });
-  await chain.send(`seed ${chain.env.seedUsdc} ${chain.env.collateralSymbol} -> ${name}`, [ix], 1_400_000);
-  seededTodayUsdc += chain.env.seedUsdc;
+  try {
+    await chain.send(`seed ${chain.env.seedUsdc} ${chain.env.collateralSymbol} -> ${name}`, [ix], 1_400_000, [], {
+      retry: false,
+      onSubmitted: (receipt) =>
+        savePendingSeed(chain.env.pendingSeedPath, key, { receipt, day, amountUsdc: chain.env.seedUsdc }),
+    });
+    creditSeed(chain.env.spendLedgerPath, key, day, chain.env.seedUsdc);
+    clearPendingSeed(chain.env.pendingSeedPath, key);
+  } catch (e) {
+    if (!(e instanceof TransactionSubmissionError)) throw e;
+    const recovery = await chain.recoverSubmission(e.submission);
+    if (recovery.state === "pending") {
+      log.warn(`seed ${name}: ${e.submission.signature} still pending; no new deposit`);
+      return;
+    }
+    if (recovery.state !== "confirmed") {
+      clearPendingSeed(chain.env.pendingSeedPath, key);
+      throw e;
+    }
+    creditSeed(chain.env.spendLedgerPath, key, day, chain.env.seedUsdc);
+    clearPendingSeed(chain.env.pendingSeedPath, key);
+    log.warn(`seed ${name}: ${e.submission.signature} confirmed after ambiguous response`);
+  }
 }
 
 /** Record push-feed updates into open observation windows. */
@@ -117,8 +135,7 @@ export async function observe(chain: Chain): Promise<number> {
   const feeds = [...new Set(markets.map((m) => m.feedId))];
   const samples = new Map<string, FeedSample[]>();
   for (const f of feeds) samples.set(f, await chain.feedUpdates(f));
-  const conf = await maxConfBps(chain);
-  const planned = planObservations(markets, samples, () => conf);
+  const planned = planObservations(markets, samples);
   for (let i = 0; i < planned.length; i += OBS_PER_TX) {
     const batch = planned.slice(i, i + OBS_PER_TX);
     const ixs = await Promise.all(batch.map((p) => chain.ix.recordObservation(p.market.address, p.source, p.bucket)));

@@ -52,7 +52,7 @@ function PositionRow({ p }: { p: Position }) {
       <div className="flex flex-col items-stretch gap-2 sm:items-end">
         {resolved ? (
           won ? (
-            <Button disabled={!tx.ready || tx.state.kind === "pending"} onClick={() => tx.claim(p.m.pmMarket)}>
+            <Button disabled={!tx.ready || tx.busy} onClick={() => tx.claim(p.m.pmMarket)}>
               Claim {units(p.amount)} USDC
             </Button>
           ) : (
@@ -61,7 +61,7 @@ function PositionRow({ p }: { p: Position }) {
         ) : tradable ? (
           <Button
             variant="ghost"
-            disabled={!tx.ready || !sell || sell.output <= 0 || live.stale || tx.state.kind === "pending"}
+            disabled={!tx.ready || !sell || sell.output <= 0 || live.stale || tx.busy}
             onClick={async () => {
               if (!sell) return;
               const ok = await tx.swap(p.m.pmMarket, p.side === "yes" ? "yesToUsdc" : "noToUsdc", sell.amountIn, sell.minOut, `Sell ${S}`);
@@ -76,7 +76,7 @@ function PositionRow({ p }: { p: Position }) {
           </Link>
         )}
         <div className="sm:max-w-64 sm:text-right">
-          <TxNote state={tx.state} onRequote={() => void live.refresh()} />
+          <TxNote state={tx.state} onRequote={() => void live.refresh()} onRecover={() => void tx.recover()} />
         </div>
       </div>
     </li>

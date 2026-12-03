@@ -13,6 +13,7 @@ import { type Transaction, type VersionedTransaction } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { PmAmmClient } from "@pm-amm/sdk";
 import { COLLATERAL_MINT, PM_AMM_PROGRAM_ID } from "./config";
+import { trackSubmittedTransactions } from "./submitted";
 
 export interface Balances {
   sol: number;
@@ -40,6 +41,7 @@ export function useStrikeWallet() {
         adapter.signAllTransactions!(txs),
     };
     const provider = new AnchorProvider(connection, walletShim, { commitment: "confirmed" });
+    trackSubmittedTransactions(provider);
     return PmAmmClient.fromProvider(provider, PM_AMM_PROGRAM_ID, COLLATERAL_MINT);
   }, [connection, publicKey, adapter]);
 

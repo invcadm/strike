@@ -31,13 +31,19 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>RPC request metadata.</strong> The app sends Solana RPC calls through a same-origin
-            proxy. The proxy processes your IP address in memory for rate limiting, and the upstream RPC
+            proxy. The proxy processes your IP address in memory for rate limiting. If distributed rate
+            limiting is enabled, it stores a one-way hash of the IP for at most 60 seconds. The upstream RPC
             provider receives the request. Hosting logs may retain request metadata such as IP address,
             timestamp and path.
           </li>
           <li>
             <strong>Theme preference.</strong> Your light/dark choice is stored in your browser&apos;s
             <code> localStorage</code> under <code>strike-theme</code>. It never leaves your device.
+          </li>
+          <li>
+            <strong>Pending transaction recovery.</strong> If confirmation is interrupted, the app stores
+            transaction signature, blockhash expiry and action label in <code>localStorage</code> until the
+            transaction resolves or expires. This prevents duplicate submissions. It contains no private key.
           </li>
           <li>
             <strong>Wallet selection.</strong> The wallet adapter may remember which wallet you chose so it
@@ -87,7 +93,7 @@ export default function PrivacyPage() {
         <h2>Your choices</h2>
         <ul>
           <li>Disconnect your wallet at any time; the app stops reading your balances.</li>
-          <li>Clear <code>strike-theme</code> and site storage in your browser settings.</li>
+          <li>Clear <code>strike-theme</code>, pending-transaction records and site storage in your browser settings. Check transaction status in your wallet first.</li>
           <li>Use a different RPC endpoint or run the open-source app yourself.</li>
         </ul>
       </section>

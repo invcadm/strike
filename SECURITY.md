@@ -76,7 +76,7 @@ Verified against a production build (`next start`, headers inspected live):
 | Check | Result |
 |---|---|
 | XSS sinks (`dangerouslySetInnerHTML`, `innerHTML`, `eval`, `new Function`) | none |
-| Client-side secret storage (`localStorage`/`sessionStorage`/cookies) | none for keys; only the non-sensitive `strike-theme` preference |
+| Client-side secret storage (`localStorage`/`sessionStorage`/cookies) | none for keys; only theme, wallet selection and non-secret pending-transaction recovery data (signature/blockhash expiry) |
 | Server write endpoints | only `/api/rpc`: a rate-limited, 64 KB-capped JSON-RPC proxy. No cookies/auth; the upstream URL stays server-side. |
 | `NEXT_PUBLIC_*` exposure | only RPC URL, cluster, GitHub URL (all public by design) |
 | Secrets in the client bundle / source maps | none; no `.map` files shipped |
@@ -108,7 +108,7 @@ Container notes (hardened; Docker not available here, so verify with `docker bui
 |---|---|---|
 | High | `bigint-buffer` buffer overflow (via `spl-token`) | No patched version exists. Only reachable when decoding attacker-controlled token-account bytes; the program validates accounts. Revisit when the upstream fix lands. |
 | High | `zod` memory exhaustion (via `@pythnetwork/hermes-client`) | Only imported by `scripts/` spikes, which are not deployed. Upgrading is a zod 3→4 major bump; schedule with the spike rewrite. |
-| Med | RPC proxy limiter is per-process | `/api/rpc` rate-limits in memory; a restart or a second instance resets it. Put a shared limiter in front for a public launch; the upstream provider's own limits also apply. |
+| Med | RPC proxy limiter requires shared backend | `/api/rpc` supports Upstash Redis for distributed limits. If `UPSTASH_REDIS_REST_URL` is unset, limits remain per-process and reset on restart. Configure it or an edge limiter for public launch. |
 | Low | Branch protection | CI and secret scanning added (`.github/workflows/ci.yml`); enable branch protection in GitHub settings. |
 | Med | `fallback_settle` can override a settlement | Gated by `fallback_delay_secs` and logged, but still admin power. Replace with a dispute window for mainnet. |
 | Low | `NEXT_PUBLIC_RPC_URL` is public | Do not put a keyed RPC URL there. Use a keyless/proxied endpoint. |

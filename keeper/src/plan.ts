@@ -23,7 +23,6 @@ export interface PlannedObservation {
 export function planObservations(
   markets: StrikeMarketView[],
   samplesByFeed: Map<string, FeedSample[]>,
-  maxConfBps: (m: StrikeMarketView) => number,
 ): PlannedObservation[] {
   const out = new Map<string, PlannedObservation>();
   for (const m of markets) {
@@ -31,7 +30,7 @@ export function planObservations(
     for (const s of samplesByFeed.get(m.feedId) ?? []) {
       const u = s.update;
       if (!u.fullyVerified || u.feedId !== m.feedId) continue;
-      if (!confOk(u.price, u.conf, maxConfBps(m))) continue;
+      if (!confOk(u.price, u.conf, m.maxConfBps)) continue;
       const b = bucketIndex(m.obsStartTs, m.bucketSecs, m.bucketCount, u.publishTime);
       if (b === null) continue;
       const filled = isFilled(m.filledMask, b);

@@ -11,6 +11,10 @@ test-ledger/
 !.env.example
 .vercel/
 coverage/
+keeper/.pending-seeds.json
+keeper/.pending-seeds.json.tmp
+keeper/.spend-ledger.json
+keeper/.spend-ledger.json.tmp
 
 # keypairs (devnet only, never commit)
 *-wallet.json

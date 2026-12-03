@@ -5,16 +5,18 @@ import {
   PYTH_PUSH_ORACLE_COMPAT,
   PYTH_PUSH_ORACLE_CORE,
   collateralMintFor,
-  resolveCluster,
+  type Cluster as SolanaCluster,
 } from "@strike/sdk";
 
-const configuredRpc = process.env.NEXT_PUBLIC_RPC_URL ?? "https://api.devnet.solana.com";
-
-/** Explicit label wins; otherwise default to devnet (fail closed). */
-export const CLUSTER = resolveCluster(
-  process.env.NEXT_PUBLIC_SOLANA_CLUSTER ?? (/mainnet/i.test(configuredRpc) ? "mainnet-beta" : "devnet"),
-);
+const clusterLabel = process.env.NEXT_PUBLIC_SOLANA_CLUSTER;
+if (clusterLabel !== "devnet" && clusterLabel !== "mainnet-beta") {
+  throw new Error("NEXT_PUBLIC_SOLANA_CLUSTER must be explicitly set to devnet or mainnet-beta");
+}
+export const CLUSTER: SolanaCluster = clusterLabel;
 export const IS_MAINNET = CLUSTER === "mainnet-beta";
+
+const configuredRpc =
+  process.env.NEXT_PUBLIC_RPC_URL ?? (IS_MAINNET ? "https://api.mainnet-beta.solana.com" : "https://api.devnet.solana.com");
 
 /**
  * The browser always talks to the same-origin `/api/rpc` proxy, so the app works

@@ -143,11 +143,13 @@ export function Segmented<T extends string>({
   onChange,
   options,
   label,
+  disabled = false,
 }: {
   value: T;
   onChange: (v: T) => void;
   options: { value: T; label: string; disabled?: boolean; note?: string }[];
   label: string;
+  disabled?: boolean;
 }) {
   return (
     <div className="space-y-1.5">
@@ -163,7 +165,7 @@ export function Segmented<T extends string>({
             type="button"
             role="radio"
             aria-checked={value === o.value}
-            disabled={o.disabled}
+            disabled={disabled || o.disabled}
             onClick={() => onChange(o.value)}
             className={`px-3 py-2 text-sm transition-colors disabled:cursor-not-allowed ${
               value === o.value ? "bg-raise text-amber" : "bg-panel text-muted hover:text-fg"

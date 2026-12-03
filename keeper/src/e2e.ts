@@ -32,6 +32,8 @@ function assert(cond: unknown, msg: string): asserts cond {
  */
 export async function e2e(chain: Chain): Promise<void> {
   const env = chain.env;
+  if (env.cluster !== "devnet") throw new Error("e2e is devnet-only; refusing to create or seed markets");
+  await chain.assertCluster();
   const now = await chain.now();
   const spot = await chain.spot("SOL");
   const endTs = now + 360;
@@ -75,6 +77,8 @@ export async function e2e(chain: Chain): Promise<void> {
       }),
     ],
     1_400_000,
+    [],
+    { retry: false },
   );
 
   const a = Keypair.generate();
@@ -98,7 +102,9 @@ export async function e2e(chain: Chain): Promise<void> {
     const atas = [yesMint, noMint].map((mint: PublicKey) =>
       spl.createAssociatedTokenAccountIdempotentInstruction(kp.publicKey, chain.ata(kp.publicKey, mint), kp.publicKey, mint),
     );
-    await chain.send(`e2e ${direction} by ${kp.publicKey.toBase58().slice(0, 6)}`, [...atas, ix], 400_000, [kp]);
+    await chain.send(`e2e ${direction} by ${kp.publicKey.toBase58().slice(0, 6)}`, [...atas, ix], 400_000, [kp], {
+      retry: false,
+    });
   };
   await trade(a, "usdcToYes");
   await trade(b, "usdcToNo");

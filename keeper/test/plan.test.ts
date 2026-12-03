@@ -24,6 +24,7 @@ function market(over: Partial<StrikeMarketView> = {}): StrikeMarketView {
     bucketSecs: 120,
     bucketCount: 15,
     minFilled: 12,
+    maxConfBps: 50,
     settleGraceSecs: 60,
     fallbackDelaySecs: 86_400,
     prices: new Array(60).fill(0n),
@@ -81,21 +82,17 @@ describe("schedule", () => {
 describe("planObservations", () => {
   it("records into empty buckets and skips out-of-window samples", () => {
     const m = market();
-    const plan = planObservations(
-      [m],
-      new Map([[SOL, [sample(S + 10), sample(S - 5), sample(S + 15 * 120)]]]),
-      () => 50,
-    );
+    const plan = planObservations([m], new Map([[SOL, [sample(S + 10), sample(S - 5), sample(S + 15 * 120)]]]));
     expect(plan.map((p) => p.bucket)).toEqual([0]);
   });
 
   it("keeps the earliest sample per bucket and only replaces later stored updates", () => {
     const stored = market({ filledMask: 1n, publishTimes: [S + 50, ...new Array(59).fill(0)] });
-    const plan = planObservations([stored], new Map([[SOL, [sample(S + 70), sample(S + 30), sample(S + 40)]]]), () => 50);
+    const plan = planObservations([stored], new Map([[SOL, [sample(S + 70), sample(S + 30), sample(S + 40)]]]));
     expect(plan).toHaveLength(1);
     expect(plan[0].publishTime).toBe(S + 30);
     expect(plan[0].replaces).toBe(true);
-    expect(planObservations([stored], new Map([[SOL, [sample(S + 60)]]]), () => 50)).toHaveLength(0);
+    expect(planObservations([stored], new Map([[SOL, [sample(S + 60)]]]))).toHaveLength(0);
   });
 
   it("skips partial verification, wrong feed, wide confidence and settled markets", () => {
@@ -105,8 +102,8 @@ describe("planObservations", () => {
       sample(S + 2, { feedId: ASSETS.ETH.feedId }),
       sample(S + 3, { conf: 7_300_000_000n / 100n }),
     ];
-    expect(planObservations([m], new Map([[SOL, bad]]), () => 50)).toHaveLength(0);
-    expect(planObservations([market({ status: 1 })], new Map([[SOL, [sample(S + 1)]]]), () => 50)).toHaveLength(0);
+    expect(planObservations([m], new Map([[SOL, bad]]))).toHaveLength(0);
+    expect(planObservations([market({ status: 1 })], new Map([[SOL, [sample(S + 1)]]]))).toHaveLength(0);
   });
 
   it("inWindow covers [obsStart, windowEnd + slack)", () => {

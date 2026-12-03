@@ -47,11 +47,16 @@ jobs:
           pnpm --filter @strike/keeper build
 
       - name: App — typecheck, test, lint, build
+        env:
+          NEXT_PUBLIC_SOLANA_CLUSTER: devnet
+          NEXT_PUBLIC_RPC_URL: https://api.devnet.solana.com
+          RPC_UPSTREAM_URL: https://api.devnet.solana.com
         run: |
           pnpm --filter @strike/app typecheck
           pnpm --filter @strike/app test
           pnpm --filter @strike/app lint
           pnpm --filter @strike/app build
+          pnpm --filter @strike/scripts test:verify
 
       - name: Dependency audit
         run: |

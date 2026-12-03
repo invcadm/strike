@@ -11,5 +11,10 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
     environment: "node",
+    env: {
+      NEXT_PUBLIC_SOLANA_CLUSTER: "devnet",
+      NEXT_PUBLIC_RPC_URL: "https://api.devnet.solana.com",
+      RPC_UPSTREAM_URL: "https://api.devnet.solana.com",
+    },
   },
 });

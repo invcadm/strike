@@ -1,12 +1,13 @@
 "use client";
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { GENESIS_HASH_FOR } from "@strike/sdk";
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
 import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
 import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
 import { SolflareWalletAdapter } from "@solana/wallet-adapter-solflare";
-import { RPC_URL } from "@/lib/config";
+import { CLUSTER, RPC_URL } from "@/lib/config";
 import { type Polled, usePoll } from "@/lib/hooks";
 import { type MarketView, buildViews } from "@/lib/markets";
 import { fetchPmMarkets } from "@/lib/pm";
@@ -35,6 +36,31 @@ function InnerProviders({ children }: { children: ReactNode }) {
   const strikeWallet = useStrikeWallet();
   const { connection, publicKey, refresh } = strikeWallet;
   const owner = publicKey?.toBase58() ?? null;
+  const [clusterCheck, setClusterCheck] = useState<{ state: "checking" | "ready" | "error"; message?: string }>({
+    state: "checking",
+  });
+
+  useEffect(() => {
+    let active = true;
+    setClusterCheck({ state: "checking" });
+    connection
+      .getGenesisHash()
+      .then((hash) => {
+        if (!active) return;
+        const expected = GENESIS_HASH_FOR[CLUSTER];
+        setClusterCheck(
+          hash === expected
+            ? { state: "ready" }
+            : { state: "error", message: `Expected ${CLUSTER} genesis ${expected}, RPC returned ${hash}.` },
+        );
+      })
+      .catch((e) => {
+        if (active) setClusterCheck({ state: "error", message: `Could not verify RPC cluster: ${(e as Error).message}` });
+      });
+    return () => {
+      active = false;
+    };
+  }, [connection]);
 
   const tokens = usePoll(owner ? `tokens:${owner}` : null, async () => {
     const res = await connection.getTokenAccountsByOwner(new PublicKey(owner!), { programId: TOKEN_PROGRAM_ID });
@@ -66,12 +92,28 @@ function InnerProviders({ children }: { children: ReactNode }) {
 
   const price = usePoll("pyth:SOL", () => fetchPythPrice(connection, "SOL"));
 
-  const wallet = useMemo<WalletCtx>(() => ({ ...strikeWallet, tokens, refreshAll }), [strikeWallet, tokens, refreshAll]);
+  const wallet = useMemo<WalletCtx>(
+    () => ({
+      ...strikeWallet,
+      client: clusterCheck.state === "ready" ? strikeWallet.client : null,
+      error: clusterCheck.state === "error" ? (clusterCheck.message ?? "RPC cluster mismatch") : strikeWallet.error,
+      tokens,
+      refreshAll,
+    }),
+    [strikeWallet, tokens, refreshAll, clusterCheck],
+  );
 
   return (
     <WalletContext.Provider value={wallet}>
       <MarketsContext.Provider value={markets}>
-        <PriceContext.Provider value={price}>{children}</PriceContext.Provider>
+        <PriceContext.Provider value={price}>
+          {clusterCheck.state === "error" ? (
+            <div role="alert" className="border-b border-bad/40 bg-bad/5 px-4 py-2 text-center text-xs text-bad">
+              {clusterCheck.message} Trading disabled.
+            </div>
+          ) : null}
+          {children}
+        </PriceContext.Provider>
       </MarketsContext.Provider>
     </WalletContext.Provider>
   );

@@ -51,4 +51,11 @@ describe("keeper env limits", () => {
   it("rejects a non-numeric limit", () => {
     expect(() => loadEnv([], base({ STRIKE_SEED_USDC: "lots" }))).toThrow(/must be a number/);
   });
+
+  it("enables authenticated Hermes backfill only with a key", () => {
+    const enabled = loadEnv([], base({ PYTH_API_KEY: "secret" }));
+    expect(enabled.hermesUrl).toBe("https://pyth.dourolabs.app/hermes");
+    expect(enabled.hermesApiKey).toBe("secret");
+    expect(() => loadEnv([], base({ PYTH_HERMES_URL: "https://hermes.example" }))).toThrow(/PYTH_API_KEY/);
+  });
 });

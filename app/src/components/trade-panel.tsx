@@ -36,9 +36,10 @@ export function TradePanel({ m }: { m: MarketView }) {
   const balanceOk = mode === "buy" ? raw <= usdcRaw : raw <= held;
   const sideLabel = side.toUpperCase();
   const quoteOk = mode === "buy" ? !!buy && buy.output > 0 : !!sell && sell.output > 0;
-  const disabled = !tx.ready || live.stale || !quoteOk || !balanceOk || tx.state.kind === "pending";
+  const disabled = !tx.ready || live.stale || !quoteOk || !balanceOk || tx.busy;
 
   const send = async () => {
+    if (tx.busy) return;
     const dir = (mode === "buy" ? `usdcTo${side === "yes" ? "Yes" : "No"}` : `${side}ToUsdc`) as SwapDirection;
     const q = mode === "buy" ? buy! : sell!;
     const ok = await tx.swap(m.pmMarket, dir, q.amountIn, q.minOut, `${mode === "buy" ? "Buy" : "Sell"} ${sideLabel}`);
@@ -50,6 +51,7 @@ export function TradePanel({ m }: { m: MarketView }) {
       <div className="grid grid-cols-2 gap-3">
         <Segmented
           label="Action"
+          disabled={tx.busy}
           value={mode}
           onChange={(v) => {
             setMode(v);
@@ -62,6 +64,7 @@ export function TradePanel({ m }: { m: MarketView }) {
         />
         <Segmented
           label="Outcome"
+          disabled={tx.busy}
           value={side}
           onChange={(v) => {
             setSide(v);
@@ -76,6 +79,7 @@ export function TradePanel({ m }: { m: MarketView }) {
 
       <Field
         label={mode === "buy" ? "You pay" : `${sideLabel} tokens to sell`}
+        disabled={tx.busy}
         suffix={mode === "buy" ? "USDC" : sideLabel}
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
@@ -88,7 +92,12 @@ export function TradePanel({ m }: { m: MarketView }) {
                 : `You hold ${units(held)} ${sideLabel}`}
             </span>
             {mode === "sell" && held > 0 ? (
-              <button type="button" className="underline underline-offset-4 hover:text-amber" onClick={() => setAmount(String(held / USDC_UNIT))}>
+              <button
+                type="button"
+                disabled={tx.busy}
+                className="underline underline-offset-4 hover:text-amber disabled:opacity-40"
+                onClick={() => setAmount(String(held / USDC_UNIT))}
+              >
                 Max
               </button>
             ) : null}
@@ -129,8 +138,9 @@ export function TradePanel({ m }: { m: MarketView }) {
             <button
               key={s}
               type="button"
+              disabled={tx.busy}
               onClick={() => setSlip(s)}
-              className={`num rounded border px-2 py-1 text-xs ${slip === s ? "border-amber text-amber" : "border-line-strong text-muted hover:text-fg"}`}
+              className={`num rounded border px-2 py-1 text-xs disabled:opacity-40 ${slip === s ? "border-amber text-amber" : "border-line-strong text-muted hover:text-fg"}`}
             >
               {(s * 100).toFixed(1)}%
             </button>
@@ -143,7 +153,9 @@ export function TradePanel({ m }: { m: MarketView }) {
       <Button className="w-full py-3" disabled={disabled} onClick={send}>
         {tx.state.kind === "pending"
           ? "Sending…"
-          : !balanceOk
+          : tx.state.kind === "uncertain"
+            ? "Check transaction status"
+            : !balanceOk
             ? mode === "buy"
               ? "Not enough USDC"
               : `Not enough ${sideLabel}`
@@ -153,7 +165,7 @@ export function TradePanel({ m }: { m: MarketView }) {
                 ? `Buy ${sideLabel} for ${raw ? units(raw) : "0.00"} USDC`
                 : `Sell ${raw ? units(raw) : "0.00"} ${sideLabel}`}
       </Button>
-      <TxNote state={tx.state} onRequote={() => void live.refresh()} />
+      <TxNote state={tx.state} onRequote={() => void live.refresh()} onRecover={() => void tx.recover()} />
       {live.error ? <p className="text-xs text-bad">Quote error: {live.error}</p> : null}
     </div>
   );

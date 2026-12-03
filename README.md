@@ -21,7 +21,10 @@
 </p>
 
 > [!WARNING]
-> **Devnet only.** Test money, not insurance, no legal review. The mainnet path is code-complete but not launched — see [`docs/mainnet.md`](docs/mainnet.md).
+> **Protocol not launched.** The web app and keeper target mainnet-beta, but the
+> Strike program is not deployed, keeper balances are zero and there are no live
+> markets. No legal/independent audit has been completed. This is not a live
+> real-money launch — see [`docs/mainnet.md`](docs/mainnet.md).
 
 ## Why Strike
 
@@ -46,17 +49,19 @@ It also gives perp traders something useful: a daily **"SOL closes below $X"** m
 | Earliest update in a bucket wins | removes the poster's choice of which signed price to submit |
 | Ties settle NO | no ambiguity |
 
-## Live on devnet
+## Deployment status
 
 | | |
 |---|---|
-| App | [hackathon-production-c05175ae.up.railway.app](https://hackathon-production-c05175ae.up.railway.app) |
-| Program | [`7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC`](https://solscan.io/account/7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC?cluster=devnet) |
-| Proof example | [`/proof/FznLZ…v2ZLpk`](https://hackathon-production-c05175ae.up.railway.app/proof/FznLZmpHLMwcpqQtmRj9aYNXKdupd4AXugdRvbv2ZLpk) |
-| Collateral | devnet mUSDC `3WQ8hC…MEWZ` |
-| Network | Solana devnet · test money |
+| Web app | [hackathon-production-c05175ae.up.railway.app](https://hackathon-production-c05175ae.up.railway.app) · mainnet-beta |
+| Strike program | [`7QuZhW…SqQaC`](https://solscan.io/account/7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC?cluster=devnet) · devnet only |
+| Keeper | Mainnet service online · 0 SOL / 0 USDC · no markets |
+| Collateral | Mainnet USDC configured |
+| Production gate | Program deploy, funding, key separation, audit and legal review remain open |
 
-Open the demo, pick a strike, buy YES — that is a real pm-AMM swap. Then open the proof page for any settled market.
+The production app displays live Pyth prices but no Strike markets exist until the
+mainnet program deployment gate is complete. The devnet program still holds the
+historical test markets used by `/proof/<pm-market>`.
 
 ## Architecture
 
@@ -92,7 +97,7 @@ node keeper/dist/index.js run --series daily
 node scripts/verify-settlement.cjs
 ```
 
-**79 tests** — 9 Rust unit · 21 LiteSVM integration · 16 SDK · 17 keeper · 16 app. CI runs the TypeScript suites, Rust unit tests, dependency audit and a secret scan.
+**112 tests** — 9 Rust unit · 21 LiteSVM integration · 16 SDK · 32 keeper · 30 app · 4 settlement-verifier. CI runs the TypeScript suites, Rust unit tests, dependency audit and a secret scan. LiteSVM remains local-only.
 
 ## Security
 

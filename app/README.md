@@ -1,57 +1,51 @@
 # @strike/app
 
-Web app for Strike: daily SOL price markets on pm-AMM, settled from a median of Pyth prices.
-Devnet only, test money, not insurance.
-
-Next.js 15 (App Router) · React 19 · Tailwind CSS v4 · `@pm-amm/sdk` · `@strike/sdk` (consumed from source).
+Next.js 15 app for Strike markets on pm-AMM. Non-custodial Phantom/Solflare/Wallet Standard signing; no burner keys or drip endpoint.
 
 ## Run
 
+Set explicit, matching cluster and RPC values first:
+
 ```powershell
-pnpm install                          # at the repo root
-pnpm --filter @strike/app dev         # http://localhost:3000
+$env:NEXT_PUBLIC_SOLANA_CLUSTER="devnet"
+$env:NEXT_PUBLIC_RPC_URL="https://api.devnet.solana.com"
+$env:RPC_UPSTREAM_URL="https://api.devnet.solana.com"
+pnpm install
+pnpm --filter @strike/app dev
+```
+
+`STRIKE_CLUSTER` may replace `NEXT_PUBLIC_SOLANA_CLUSTER` for the server proxy. `RPC_UPSTREAM_URL` is server-only; never place a keyed URL in `NEXT_PUBLIC_*`. The browser uses same-origin `/api/rpc`. Proxy and browser both verify Solana genesis hash before transactions are enabled. `/api/rpc` health is at `GET /api/rpc`.
+
+Proxy controls: method allowlist, Strike-only `getProgramAccounts`, 100-address multiple-account cap, 64 KiB request / 2 MiB response caps, 20s timeout, 32 concurrent upstream calls, per-IP local limit and optional distributed limit. Configure `UPSTASH_REDIS_REST_URL` plus `UPSTASH_REDIS_REST_TOKEN`; without them, local limits remain per process. Optional overrides: `RPC_RATE_LIMIT_PER_MINUTE`, `RPC_MAX_RESPONSE_BYTES`, `RPC_MAX_CONCURRENT`.
+
+```powershell
 pnpm --filter @strike/app build
 pnpm --filter @strike/app start
 pnpm --filter @strike/app typecheck
-pnpm --filter @strike/app exec vitest run
+pnpm --filter @strike/app test
+pnpm --filter @strike/app lint
 ```
 
-## Env vars (all optional)
-
-| Var | Default | What |
-|---|---|---|
-| `NEXT_PUBLIC_RPC_URL` | `https://api.devnet.solana.com` | Solana devnet RPC. The app polls at most every 15s and pauses while the tab is hidden. |
-| `NEXT_PUBLIC_GITHUB_URL` | placeholder | Footer link to the repo. |
-
-## Wallet
-
-Each visitor gets a burner keypair in `localStorage` (key `strike`), funded by the pm-AMM faucet with
-1,000 mUSDC + 0.02 SOL (`src/lib/burner.ts`, `src/lib/useBurnerWallet.ts`, copied from the pm-AMM kit).
-The wallet menu in the nav shows the address and balances, and can export the key or reset the wallet.
+For mainnet, use `mainnet-beta`, mainnet USDC and a private keyed `RPC_UPSTREAM_URL`. Docker build-time `NEXT_PUBLIC_*` values must match runtime cluster configuration.
 
 ## Pages
 
-| Route | What |
-|---|---|
-| `/` | Pitch, live SOL price (Pyth devnet push feed), today's open markets. |
-| `/hedge` | Position form (size, collateral, liquidation price). Suggests the lowest open Below strike at or above the liquidation price, sizes the premium for a payout (default = collateral) and buys YES. |
-| `/markets` | Open / settling markets with implied odds and time left; recently settled table. |
-| `/markets/[id]` | One market (`id` = pm-AMM market address): buy/sell YES/NO with a fee-aware quote and slippage. |
-| `/portfolio` | Burner's YES/NO balances per Strike market, live sell value, sell, claim after resolution. |
-| `/proof/[id]` | Settlement proof: every bucket, filled count vs minimum, lower median, strike, verdict, pm-AMM resolution. Fallback settlements are flagged. |
-| `/stats` | Counts computed from all StrikeMarket accounts. |
+- `/`: live Pyth price and current markets.
+- `/hedge`: SOL-long liquidation-level hedge quoting.
+- `/markets`, `/markets/[id]`: market discovery, buy/sell, exact settlement rule.
+- `/portfolio`: current positions, sell and winning-token claims.
+- `/proof/[id]`: bucket/median/verdict consistency and pm-AMM resolution.
+- `/stats`: current on-chain subset; not full volume/PnL accounting.
+
+## Transaction safety
+
+`src/lib/trade.ts` uses Web Locks for atomic cross-tab submissions, serializes each wallet client and locks trade controls while pending. Browsers without Web Locks are refused for trading. `src/lib/submitted.ts` preserves signature/blockhash expiry after ambiguous failures. `src/lib/pending.ts` stores that non-secret recovery record in `localStorage` across remounts/reloads and tabs. UI requires signature-status resolution or blockhash expiry before retrying; it never blindly resubmits an unconfirmed trade.
 
 ## Code map
 
-- `src/lib/strike.ts`: hand-written `StrikeMarket` decoder (no IDL needed) + `getProgramAccounts` fetch.
-- `src/lib/quote.ts`: pm-AMM quoting in raw 6-dp units, 2% fee on the USDC leg, binary search for the premium
-  that buys a payout. **Quote model:** every swap accrues first, which scales both reserves by
-  `L_eff(now) / L_eff(last_accrual_ts)`, so the live price is `Φ((y−x) / L_eff(last_accrual))`. The SDK docs'
-  formula (stored reserves with `L_eff(now)`) overstates output on markets that have not traded recently
-  (up to 2x on devnet). Unit tests pin buy and sell quotes to devnet `simulateTransaction` results (within 0.2%).
-- `src/lib/trade.ts`: burner-signed swaps/claims, per-market 15s quote polling, `SlippageExceeded` handling.
-- `src/lib/markets.ts`: joins StrikeMarket + pm-AMM market into a view model (phase, implied odds, rule text).
-- `src/components/providers.tsx`: one shared burner wallet, market list poll and Pyth price poll.
-
-All Solana calls run in effects (browser only); nothing touches the RPC during SSR.
-With no StrikeMarket accounts on chain, pages show "No markets yet: the keeper creates the next series at 20:30 UTC".
+- `src/lib/config.ts`: explicit cluster, collateral and public RPC configuration.
+- `src/app/api/rpc/route.ts`: server-only upstream with genesis verification, body cap and per-process rate limit.
+- `src/lib/strike.ts`: StrikeMarket decoder and account reads.
+- `src/lib/quote.ts`: fee-aware pm-AMM quoting; final transaction remains authoritative.
+- `src/components/providers.tsx`: shared wallet, market/price polling and browser genesis check.
+- `src/lib/useStrikeWallet.ts`: wallet-adapter bridge; private keys never enter app storage.

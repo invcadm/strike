@@ -1,11 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Keypair, PublicKey } from "@solana/web3.js";
-import { Asset, collateralMintFor, resolveCluster } from "@strike/sdk";
+import { Asset, Cluster, collateralMintFor, resolveCluster } from "@strike/sdk";
 
 export type Series = "daily" | "fast";
 
 export interface KeeperEnv {
+  cluster: Cluster;
   rpcUrl: string;
   rpcFallbackUrl: string;
   keeper: Keypair;
@@ -29,6 +30,13 @@ export interface KeeperEnv {
   createEveryMs: number;
   createEnabled: boolean;
   idlPath: string;
+  /** Authenticated Hermes endpoint for signed historical observation backfill. */
+  hermesUrl?: string;
+  hermesApiKey?: string;
+  /** Durable non-idempotent deposit receipts; mount this path on persistent storage. */
+  pendingSeedPath: string;
+  /** Durable daily spend ledger; same persistent volume as pendingSeedPath. */
+  spendLedgerPath: string;
 
   // --- settlement config (used by `init`) ---
   windowBucketSecs: number;
@@ -138,7 +146,12 @@ export function loadEnv(argv = process.argv.slice(2), env = process.env): Keeper
     );
   }
 
+  const hermesApiKey = env.PYTH_API_KEY?.trim() || undefined;
+  const hermesUrl = env.PYTH_HERMES_URL?.trim() || (hermesApiKey ? "https://pyth.dourolabs.app/hermes" : undefined);
+  if (hermesUrl && !hermesApiKey) throw new Error("PYTH_API_KEY is required when PYTH_HERMES_URL is set");
+
   return {
+    cluster,
     rpcUrl,
     rpcFallbackUrl:
       env.RPC_FALLBACK_URL ?? (mainnet ? "https://api.mainnet-beta.solana.com" : "https://api.devnet.solana.com"),
@@ -159,6 +172,10 @@ export function loadEnv(argv = process.argv.slice(2), env = process.env): Keeper
     createEveryMs: series === "fast" ? 60_000 : 300_000,
     createEnabled: !flag("no-create"),
     idlPath: resolveIdl(root, env),
+    hermesUrl,
+    hermesApiKey,
+    pendingSeedPath: env.STRIKE_PENDING_SEEDS_PATH ?? path.join(root, "keeper", ".pending-seeds.json"),
+    spendLedgerPath: env.STRIKE_SPEND_LEDGER_PATH ?? path.join(root, "keeper", ".spend-ledger.json"),
     windowBucketSecs,
     windowBucketCount,
     windowMinFilled,

@@ -9,6 +9,12 @@ export const TOKEN_METADATA_PROGRAM_ID = new PublicKey("metaqbxxUerdq28cj1RbAWkY
 
 export type Cluster = "devnet" | "mainnet-beta";
 
+/** Canonical cluster genesis hashes. RPC endpoints must prove their cluster before writes. */
+export const GENESIS_HASH_FOR: Record<Cluster, string> = {
+  devnet: "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "mainnet-beta": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+};
+
 /** Collateral mint for a cluster. pm-AMM uses the same program id on both. */
 export const collateralMintFor = (cluster: Cluster): PublicKey =>
   cluster === "mainnet-beta" ? USDC_MINT_MAINNET : DEVNET_MUSDC_MINT;
