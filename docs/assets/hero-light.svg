@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-label="Strike settlement flow: trade, observe, median, settle">
+  <defs>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b6b70"/>
+    </marker>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ececee" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="440" rx="18" fill="#fcfcfc"/>
+  <rect width="1200" height="440" rx="18" fill="url(#grid)" opacity="0.4"/>
+  <rect x="0.5" y="0.5" width="1199" height="439" rx="18" fill="none" stroke="#ececee"/>
+
+  <text x="48" y="58" font-family="Inter, system-ui, sans-serif" font-size="28" font-weight="700" letter-spacing="7" fill="#1c1c1e">STRIKE</text>
+  <text x="49" y="82" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" letter-spacing="2.2" fill="#6b6b70">PYTH SETTLEMENT ENGINE FOR PM-AMM</text>
+  <text x="1152" y="58" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" letter-spacing="2" fill="#6b6b70">SOL · ETH · BTC</text>
+  <text x="1152" y="80" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" letter-spacing="2" fill="#9a9a9e">ON-CHAIN · 30 MIN</text>
+
+  <ellipse cx="730" cy="250" rx="200" ry="130" fill="url(#glow)"/>
+  <g>
+    <ellipse cx="210" cy="318" rx="82" ry="15" fill="#000000" opacity="0.16" filter="url(#soft)"/>
+    <path d="M 148 217 L 210 248 L 210 312 L 148 281 Z" fill="#ededf0" stroke="#c9c9cd" stroke-width="1"/>
+    <path d="M 272 217 L 210 248 L 210 312 L 272 281 Z" fill="#d8d8dc" stroke="#c9c9cd" stroke-width="1"/>
+    <path d="M 210 186 L 272 217 L 210 248 L 148 217 Z" fill="#ffffff" stroke="#c9c9cd" stroke-width="1"/>
+    <g stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.92">
+      <path d="M 196 213 h 28 m -6 -5 l 6 5 l -6 5"/>
+      <path d="M 224 223 h -28 m 6 -5 l -6 5 l 6 5"/>
+    </g>
+    <path d="M 210 314 v 14" stroke="#c9c9cd" stroke-width="1" opacity="0.5"/>
+  </g>
+  <g>
+    <ellipse cx="470" cy="318" rx="82" ry="15" fill="#000000" opacity="0.16" filter="url(#soft)"/>
+    <path d="M 408 217 L 470 248 L 470 312 L 408 281 Z" fill="#ededf0" stroke="#c9c9cd" stroke-width="1"/>
+    <path d="M 532 217 L 470 248 L 470 312 L 532 281 Z" fill="#d8d8dc" stroke="#c9c9cd" stroke-width="1"/>
+    <path d="M 470 186 L 532 217 L 470 248 L 408 217 Z" fill="#ffffff" stroke="#c9c9cd" stroke-width="1"/>
+    <g stroke="#000000" stroke-width="1.7" stroke-linecap="round" opacity="0.92">
+      <path d="M 458 225 v -6 M 464 225 v -13 M 470 225 v -18 M 476 225 v -10 M 482 225 v -15"/>
+    </g>
+    <path d="M 470 314 v 14" stroke="#c9c9cd" stroke-width="1" opacity="0.5"/>
+  </g>
+  <g>
+    <ellipse cx="730" cy="318" rx="82" ry="15" fill="#000000" opacity="0.16" filter="url(#soft)"/>
+    <path d="M 668 217 L 730 248 L 730 312 L 668 281 Z" fill="#ededf0" stroke="#c9c9cd" stroke-width="1"/>
+    <path d="M 792 217 L 730 248 L 730 312 L 792 281 Z" fill="#d8d8dc" stroke="#c9c9cd" stroke-width="1"/>
+    <path d="M 730 186 L 792 217 L 730 248 L 668 217 Z" fill="#ffffff" stroke="#c9c9cd" stroke-width="1"/>
+    <g opacity="0.92">
+      <path d="M 714 217 h 32" stroke="#000000" stroke-width="1.5"/>
+      <circle cx="730" cy="217" r="3.2" fill="#000000"/>
+      <path d="M 718 222 v 3 M 730 222 v 3 M 742 222 v 3" stroke="#000000" stroke-width="1" opacity="0.45"/>
+    </g>
+    <path d="M 730 314 v 14" stroke="#c9c9cd" stroke-width="1" opacity="0.5"/>
+  </g>
+  <g>
+    <ellipse cx="990" cy="318" rx="82" ry="15" fill="#000000" opacity="0.16" filter="url(#soft)"/>
+    <path d="M 928 217 L 990 248 L 990 312 L 928 281 Z" fill="#ededf0" stroke="#c9c9cd" stroke-width="1"/>
+    <path d="M 1052 217 L 990 248 L 990 312 L 1052 281 Z" fill="#d8d8dc" stroke="#c9c9cd" stroke-width="1"/>
+    <path d="M 990 186 L 1052 217 L 990 248 L 928 217 Z" fill="#ffffff" stroke="#c9c9cd" stroke-width="1"/>
+    <path d="M 978 217 l 8 9 l 17 -19" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+    <path d="M 990 314 v 14" stroke="#c9c9cd" stroke-width="1" opacity="0.5"/>
+  </g>
+  <path d="M 292 216 C 316 198, 364 198, 388 216" fill="none" stroke="#6b6b70" stroke-width="1.2" stroke-dasharray="4 5" marker-end="url(#arrow)" opacity="0.8"/>
+  <path d="M 552 216 C 576 198, 624 198, 648 216" fill="none" stroke="#6b6b70" stroke-width="1.2" stroke-dasharray="4 5" marker-end="url(#arrow)" opacity="0.8"/>
+  <path d="M 812 216 C 836 198, 884 198, 908 216" fill="none" stroke="#6b6b70" stroke-width="1.2" stroke-dasharray="4 5" marker-end="url(#arrow)" opacity="0.8"/>
+  <g text-anchor="middle" font-family="Inter, system-ui, sans-serif">
+    <text x="210" y="356" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10" letter-spacing="2.4" fill="#6b6b70">01</text>
+    <text x="210" y="382" font-size="19" font-weight="600" fill="#1c1c1e">Trade</text>
+    <text x="210" y="402" font-size="12" fill="#6b6b70">pm-AMM market opens</text>
+  </g>
+  <g text-anchor="middle" font-family="Inter, system-ui, sans-serif">
+    <text x="470" y="356" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10" letter-spacing="2.4" fill="#6b6b70">02</text>
+    <text x="470" y="382" font-size="19" font-weight="600" fill="#1c1c1e">Observe</text>
+    <text x="470" y="402" font-size="12" fill="#6b6b70">15 buckets · 120s each</text>
+  </g>
+  <g text-anchor="middle" font-family="Inter, system-ui, sans-serif">
+    <text x="730" y="356" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10" letter-spacing="2.4" fill="#6b6b70">03</text>
+    <text x="730" y="382" font-size="19" font-weight="600" fill="#1c1c1e">Median</text>
+    <text x="730" y="402" font-size="12" fill="#6b6b70">lower median decides</text>
+  </g>
+  <g text-anchor="middle" font-family="Inter, system-ui, sans-serif">
+    <text x="990" y="356" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10" letter-spacing="2.4" fill="#6b6b70">04</text>
+    <text x="990" y="382" font-size="19" font-weight="600" fill="#1c1c1e">Settle</text>
+    <text x="990" y="402" font-size="12" fill="#6b6b70">CPI resolve, on-chain</text>
+  </g>
+
+  <path d="M 48 414 H 1152" stroke="#ececee" opacity="0.7"/>
+  <text x="48" y="432" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10" letter-spacing="2" fill="#9a9a9e">NO HUMAN PICKS THE WINNER</text>
+  <text x="1152" y="432" text-anchor="end" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10" letter-spacing="2" fill="#9a9a9e">PROOF ON EVERY MARKET</text>
+</svg>
