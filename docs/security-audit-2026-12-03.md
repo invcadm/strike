@@ -48,7 +48,7 @@ Verified on a production build (`next start`, headers read from a real response)
 - **No `localStorage` secrets**: only the non-sensitive `strike-theme` preference.
 - **No XSS sinks**: no `dangerouslySetInnerHTML`, `innerHTML`, `eval`, `new Function`,
   `document.cookie`, `postMessage`, `window.open`.
-- **No server API routes** remain (the SOL drip was deleted).
+- **One server route**: `/api/rpc`, a 64 KB-capped, 300 req/min per-IP JSON-RPC proxy. It strips client headers, keeps `RPC_UPSTREAM_URL` server-side, and fixes the public mainnet RPC's browser `Origin` 403. No cookies, auth or caching.
 - External links use `target="_blank" rel="noreferrer"`.
 - Error pages are generic in production; details go to `console.error`.
 - Route params (`proof/[id]`) parse `PublicKey` in a try/catch.

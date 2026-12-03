@@ -5,7 +5,11 @@ import { pct } from "@/lib/format";
 import { type MarketView, impliedYes, phaseOf, strikeLabel } from "@/lib/markets";
 import { PhaseBadge, TimeLeft } from "./bits";
 
-export const NO_MARKETS = "No markets yet: the keeper creates the next series at 20:30 UTC";
+import { IS_MAINNET } from "@/lib/config";
+
+export const NO_MARKETS = IS_MAINNET
+  ? "No markets yet. The first mainnet series appears once the keeper is funded and live."
+  : "No markets yet: the keeper creates the next series at 20:30 UTC";
 
 export function MarketCard({ m }: { m: MarketView }) {
   const now = useNow();

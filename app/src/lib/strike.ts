@@ -150,9 +150,17 @@ export async function fetchStrikeMarkets(
   connection: Connection,
   programId: PublicKey = STRIKE_PROGRAM_ID,
 ): Promise<StrikeMarketWithKey[]> {
-  const accounts = await connection.getProgramAccounts(programId, {
-    filters: [{ memcmp: { offset: 0, bytes: bs58.encode(STRIKE_MARKET_DISCRIMINATOR) } }],
-  });
+  // On a fresh mainnet switch the program may not be deployed yet. Treat a
+  // missing program as "no markets" instead of surfacing an RPC error.
+  const accounts = await connection
+    .getProgramAccounts(programId, {
+      filters: [{ memcmp: { offset: 0, bytes: bs58.encode(STRIKE_MARKET_DISCRIMINATOR) } }],
+    })
+    .catch(async (e) => {
+      const info = await connection.getAccountInfo(programId).catch(() => null);
+      if (!info) return [];
+      throw e;
+    });
   const out: StrikeMarketWithKey[] = [];
   for (const { pubkey, account } of accounts) {
     try {
