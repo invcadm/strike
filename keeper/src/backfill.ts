@@ -1,5 +1,5 @@
 import type { Connection, Keypair, Transaction } from "@solana/web3.js";
-import { ASSETS, isFilled, windowEnd, STATUS_OPEN } from "@strike/sdk";
+import { isFilled, windowEnd, STATUS_OPEN } from "@strike/sdk";
 import type { Chain } from "./chain";
 import { log } from "./log";
 import type { StrikeMarketView } from "./chain";
@@ -59,14 +59,6 @@ export async function fetchHermesUpdate(
   const parsed = body.parsed?.[0];
   if (body.binary?.encoding !== "base64" || !binary || !parsed?.price?.publish_time) return null;
   return { binary, publishTime: Number(parsed.price.publish_time) };
-}
-
-/** One authenticated historical request at startup; logs no credential material. */
-export async function probeBackfill(chain: Chain): Promise<string> {
-  if (!chain.env.hermesUrl || !chain.env.hermesApiKey) return "disabled";
-  const target = (await chain.now()) - 120;
-  const update = await fetchHermesUpdate(chain.env.hermesUrl, chain.env.hermesApiKey, ASSETS.SOL.feedId, target);
-  return update ? `ok, publish_time=${update.publishTime}` : "ok, no update";
 }
 
 interface PythBuilder {

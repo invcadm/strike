@@ -2,7 +2,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { clearPendingSeed, creditSeed, readPendingSeeds, savePendingSeed, spentOnDay } from "../src/ledger";
+import {
+  assertLedgerWritable,
+  clearPendingSeed,
+  creditSeed,
+  readPendingSeeds,
+  savePendingSeed,
+  spentOnDay,
+} from "../src/ledger";
 
 const dirs: string[] = [];
 const file = (name: string) => {
@@ -34,6 +41,12 @@ describe("durable keeper ledgers", () => {
     expect(readPendingSeeds(pending)["market-A"]).toEqual({ receipt, day: "2026-12-03", amountUsdc: 25 });
     clearPendingSeed(pending, "market-A");
     expect(readPendingSeeds(pending)).toEqual({});
+  });
+
+  it("creates a writable ledger file at startup", () => {
+    const pending = file("pending.json");
+    assertLedgerWritable(pending);
+    expect(JSON.parse(fs.readFileSync(pending, "utf8"))).toEqual({});
   });
 
   it("fails closed on a corrupt ledger", () => {

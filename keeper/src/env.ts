@@ -146,8 +146,7 @@ export function loadEnv(argv = process.argv.slice(2), env = process.env): Keeper
     );
   }
 
-  // Pro and Core use different entitlements today. Prefer a dedicated Core key.
-  const hermesApiKey = env.PYTH_CORE_API_KEY?.trim() || env.PYTH_API_KEY?.trim() || undefined;
+  const hermesApiKey = env.PYTH_API_KEY?.trim() || undefined;
   const hermesUrl = env.PYTH_HERMES_URL?.trim() || (hermesApiKey ? "https://pyth.dourolabs.app/hermes" : undefined);
   if (hermesUrl && !hermesApiKey) throw new Error("PYTH_API_KEY is required when PYTH_HERMES_URL is set");
 

@@ -70,6 +70,33 @@ describe("RPC cluster verification", () => {
     expect(req.status).toBe(200);
   });
 
+  it("coalesces and briefly caches Strike account scans", async () => {
+    vi.stubEnv("STRIKE_CLUSTER", "devnet");
+    vi.stubEnv("RPC_UPSTREAM_URL", "https://cache.invalid");
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ result: GENESIS_HASH_FOR.devnet }), { status: 200 }))
+      .mockResolvedValue(new Response(JSON.stringify({ jsonrpc: "2.0", id: 3, result: [] }), { status: 200 }));
+    vi.stubGlobal("fetch", fetcher);
+    const body = JSON.stringify({
+      jsonrpc: "2.0",
+      id: 3,
+      method: "getProgramAccounts",
+      params: ["7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC"],
+    });
+    const call = () =>
+      POST(
+        new Request("http://localhost/api/rpc", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body,
+        }),
+      );
+    expect((await call()).status).toBe(200);
+    expect((await call()).status).toBe(200);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it("reports health only after upstream genesis verification", async () => {
     vi.stubEnv("STRIKE_CLUSTER", "devnet");
     vi.stubEnv("RPC_UPSTREAM_URL", "https://health.invalid");
@@ -77,6 +104,17 @@ describe("RPC cluster verification", () => {
     const res = await GET();
     expect(res.status).toBe(200);
     await expect(res.json()).resolves.toMatchObject({ status: "ok", cluster: "devnet" });
+  });
+
+  it("reports degraded health when a configured shared limiter is incomplete", async () => {
+    vi.stubEnv("STRIKE_CLUSTER", "devnet");
+    vi.stubEnv("RPC_UPSTREAM_URL", "https://degraded.invalid");
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://redis.invalid");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ result: GENESIS_HASH_FOR.devnet }), { status: 200 })));
+    const res = await GET();
+    expect(res.status).toBe(503);
+    await expect(res.json()).resolves.toMatchObject({ status: "rate-limiter-unavailable" });
   });
 
   it("verifies genesis once, then forwards the RPC request", async () => {

@@ -2,12 +2,11 @@
 
 Status: **app in production; protocol not launched.** The web app and keeper point
 at mainnet-beta, but the Strike program is not deployed, both keeper balances are
-zero and there are no markets. The supplied Pyth key works on the Pro endpoint,
-but Pyth Core/Hermes signed updates return HTTP 429 from both local and Railway
-production networks; ask Pyth/Douro Labs to enable Core update entitlement. Until
-then, historical backfill remains unavailable. Distributed RPC rate limiting and
-a persistent keeper volume are not configured. Do not describe this state as a
-live real-money market launch.
+zero and there are no markets. Pyth historical backfill is configured but the
+provider currently returns HTTP 429 for the supplied key, so backfill remains
+unverified. Distributed RPC rate limiting uses private Railway Redis and the keeper
+has a persistent `/data` volume. Do not describe this state as a live real-money
+market launch.
 
 This is the procedure and gate list for the actual protocol launch. The burner
 wallet and SOL drip have been removed; read `SECURITY.md` for remaining gates.
@@ -125,10 +124,8 @@ protection; do not run multiple keeper writers against one ledger.
 
 ### Oracle recovery
 
-Set `PYTH_CORE_API_KEY` (preferred) or `PYTH_API_KEY` to enable signed historical
-backfill (default endpoint `https://pyth.dourolabs.app/hermes`; override with
-`PYTH_HERMES_URL`). The key must entitle **Pyth Core/Hermes price updates**; a
-Pyth Pro-only key returns HTTP 429 on this endpoint. Every minute
+Set `PYTH_API_KEY` to enable signed historical backfill (default endpoint
+`https://pyth.dourolabs.app/hermes`; override with `PYTH_HERMES_URL`). Every minute
 the keeper fills missing completed buckets by posting a verified historical Pyth
 update through the receiver and calling `record_observation` atomically. Without
 the key, backfill is disabled and liveness depends on the push feed and keeper

@@ -108,7 +108,7 @@ Container notes (hardened; Docker not available here, so verify with `docker bui
 |---|---|---|
 | High | `bigint-buffer` buffer overflow (via `spl-token`) | No patched version exists. Only reachable when decoding attacker-controlled token-account bytes; the program validates accounts. Revisit when the upstream fix lands. |
 | High | `zod` memory exhaustion (via `@pythnetwork/hermes-client`) | Only imported by `scripts/` spikes, which are not deployed. Upgrading is a zod 3→4 major bump; schedule with the spike rewrite. |
-| Med | RPC proxy limiter requires shared backend | `/api/rpc` supports Upstash Redis for distributed limits. If `UPSTASH_REDIS_REST_URL` is unset, limits remain per-process and reset on restart. Configure it or an edge limiter for public launch. |
+| Low | RPC proxy limiter backend availability | Production uses private Railway Redis through server-only `REDIS_URL`; `/api/rpc` also supports Upstash REST. If the shared backend is unavailable, requests fail closed. Keep Redis monitored and single-region close to the app. |
 | Low | Branch protection | CI and secret scanning added (`.github/workflows/ci.yml`); enable branch protection in GitHub settings. |
 | Med | `fallback_settle` can override a settlement | Gated by `fallback_delay_secs` and logged, but still admin power. Replace with a dispute window for mainnet. |
 | Low | `NEXT_PUBLIC_RPC_URL` is public | Do not put a keyed RPC URL there. Use a keyless/proxied endpoint. |

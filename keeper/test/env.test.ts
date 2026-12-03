@@ -56,8 +56,6 @@ describe("keeper env limits", () => {
     const enabled = loadEnv([], base({ PYTH_API_KEY: "secret" }));
     expect(enabled.hermesUrl).toBe("https://pyth.dourolabs.app/hermes");
     expect(enabled.hermesApiKey).toBe("secret");
-    const core = loadEnv([], base({ PYTH_API_KEY: "pro-key", PYTH_CORE_API_KEY: "core-key" }));
-    expect(core.hermesApiKey).toBe("core-key");
     expect(() => loadEnv([], base({ PYTH_HERMES_URL: "https://hermes.example" }))).toThrow(/PYTH_API_KEY/);
   });
 });

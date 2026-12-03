@@ -35,6 +35,12 @@ function writeJson(file: string, value: unknown): void {
   fs.renameSync(tmp, file);
 }
 
+/** Fail at startup, not at first deposit, when the persistent volume is missing/read-only. */
+export function assertLedgerWritable(file: string): void {
+  const value = fs.existsSync(file) ? readJson<unknown>(file, {}) : {};
+  writeJson(file, value);
+}
+
 export function readPendingSeeds(file: string): Record<string, PendingSeed> {
   const raw = readJson<Record<string, PendingSeed>>(file, {});
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error(`invalid pending seed ledger ${file}`);

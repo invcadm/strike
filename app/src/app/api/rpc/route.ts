@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { GENESIS_HASH_FOR, type Cluster } from "@strike/sdk";
+import Redis from "ioredis";
 import { parseRpcRequest } from "@/lib/rpc-policy";
 
 /**
@@ -19,12 +20,56 @@ const MAX_CONCURRENT = positiveInt(process.env.RPC_MAX_CONCURRENT, 32);
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = positiveInt(process.env.RPC_RATE_LIMIT_PER_MINUTE, 300);
 const hits = new Map<string, { count: number; resetAt: number }>();
+const CACHE_TTL_MS = 10_000;
+const CACHE_MAX = 100;
+const cache = new Map<string, { expires: number; body: string }>();
+const cacheInflight = new Map<string, Promise<{ body: string; status: number } | null>>();
 let active = 0;
 let verification: { key: string; promise: Promise<void> } | null = null;
+let redis: Redis | null = null;
+
+function redisClient(url: string): Redis {
+  if (!redis) {
+    redis = new Redis(url, {
+      connectTimeout: 2_000,
+      commandTimeout: 1_500,
+      maxRetriesPerRequest: 1,
+      retryStrategy: (attempt) => (attempt <= 1 ? 200 : null),
+    });
+    redis.on("error", () => {
+      /* request path falls back to fail-closed shared limit result */
+    });
+  }
+  return redis;
+}
+
+function resetRedis(): void {
+  redis?.disconnect();
+  redis = null;
+}
 
 function positiveInt(raw: string | undefined, fallback: number): number {
   const n = Number(raw);
   return Number.isSafeInteger(n) && n > 0 ? n : fallback;
+}
+
+function readCache(key: string): string | null {
+  const hit = cache.get(key);
+  if (!hit) return null;
+  if (Date.now() >= hit.expires) {
+    cache.delete(key);
+    return null;
+  }
+  return hit.body;
+}
+
+function writeCache(key: string, body: string): void {
+  if (cache.size >= CACHE_MAX) {
+    const now = Date.now();
+    for (const [k, value] of cache) if (now >= value.expires) cache.delete(k);
+    if (cache.size >= CACHE_MAX) cache.clear();
+  }
+  cache.set(key, { expires: Date.now() + CACHE_TTL_MS, body });
 }
 
 function serverConfig(): { cluster: Cluster; upstream: string } | null {
@@ -79,28 +124,59 @@ function limited(ip: string): boolean {
   return rec.count > MAX_PER_WINDOW;
 }
 
+async function sharedBackendHealthy(): Promise<boolean> {
+  const redisUrl = process.env.REDIS_URL;
+  if (redisUrl) {
+    try {
+      await redisClient(redisUrl).ping();
+      return true;
+    } catch {
+      resetRedis();
+      return false;
+    }
+  }
+  const upstashUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (upstashUrl || upstashToken) return Boolean(upstashUrl && upstashToken);
+  return true;
+}
+
 async function sharedLimited(ip: string): Promise<boolean> {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url && !token) return false;
-  if (!url || !token) return true;
+  const redisUrl = process.env.REDIS_URL;
+  if (!url && !token && !redisUrl) return false;
   const digest = createHash("sha256").update(ip).digest("hex").slice(0, 32);
   const key = `strike:rpc:${digest}`;
+
+  if (url || token) {
+    if (!url || !token) return true;
+    try {
+      const res = await fetch(`${url.replace(/\/$/, "")}/pipeline`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        body: JSON.stringify([
+          ["INCR", key],
+          ["EXPIRE", key, 60, "NX"],
+        ]),
+        signal: AbortSignal.timeout(3_000),
+        cache: "no-store",
+      });
+      if (!res.ok) return true;
+      const result = (await res.json()) as { result?: unknown }[];
+      return Number(result[0]?.result ?? 0) > MAX_PER_WINDOW;
+    } catch {
+      return true;
+    }
+  }
+
   try {
-    const res = await fetch(`${url.replace(/\/$/, "")}/pipeline`, {
-      method: "POST",
-      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify([
-        ["INCR", key],
-        ["EXPIRE", key, 60, "NX"],
-      ]),
-      signal: AbortSignal.timeout(3_000),
-      cache: "no-store",
-    });
-    if (!res.ok) return true;
-    const result = (await res.json()) as { result?: unknown }[];
-    return Number(result[0]?.result ?? 0) > MAX_PER_WINDOW;
+    const client = redisClient(redisUrl!);
+    const count = await client.incr(key);
+    if (count === 1) await client.expire(key, 60);
+    return count > MAX_PER_WINDOW;
   } catch {
+    resetRedis();
     return true;
   }
 }
@@ -168,11 +244,49 @@ async function readUpstream(res: Response): Promise<string | null> {
   return new TextDecoder().decode(bytes);
 }
 
+async function forward(config: { cluster: Cluster; upstream: string }, text: string): Promise<Response | null> {
+  if (active >= MAX_CONCURRENT) return null;
+  active += 1;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20_000);
+  try {
+    const upstream = await fetch(config.upstream, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: text,
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    const out = await readUpstream(upstream);
+    if (out === null) return new NextResponse(JSON.stringify({ error: "RPC response too large" }), { status: 502 });
+    return new NextResponse(out, {
+      status: upstream.status,
+      headers: {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "x-strike-cluster": config.cluster,
+      },
+    });
+  } catch {
+    return new NextResponse(JSON.stringify({ error: "rpc upstream unavailable" }), { status: 502 });
+  } finally {
+    clearTimeout(timer);
+    active -= 1;
+  }
+}
+
 export async function GET() {
   const config = serverConfig();
   if (!config) return NextResponse.json({ status: "unconfigured" }, { status: 500 });
   try {
     await verifyUpstream(config.cluster, config.upstream);
+    const limiter = await sharedBackendHealthy();
+    if (!limiter) {
+      return NextResponse.json(
+        { status: "rate-limiter-unavailable", cluster: config.cluster, time: new Date().toISOString() },
+        { status: 503, headers: { "cache-control": "no-store" } },
+      );
+    }
     return NextResponse.json(
       { status: "ok", cluster: config.cluster, time: new Date().toISOString() },
       { headers: { "cache-control": "no-store" } },
@@ -231,32 +345,33 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "RPC cluster verification failed; writes disabled" }, { status: 502 });
   }
 
-  if (active >= MAX_CONCURRENT) return NextResponse.json({ error: "RPC busy" }, { status: 503 });
-  active += 1;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20_000);
-  try {
-    const upstream = await fetch(config.upstream, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: text,
-      signal: controller.signal,
-      cache: "no-store",
+  if (parsed.request.method === "getProgramAccounts") {
+    const key = `${config.cluster}:${config.upstream}:${text}`;
+    const cached = readCache(key);
+    if (cached) {
+      return new NextResponse(cached, {
+        headers: { "content-type": "application/json", "cache-control": "no-store", "x-strike-cluster": config.cluster },
+      });
+    }
+    let pending = cacheInflight.get(key);
+    if (!pending) {
+      pending = forward(config, text).then(async (response) => {
+        if (!response) return null;
+        const body = await response.text();
+        if (response.status === 200) writeCache(key, body);
+        return { body, status: response.status };
+      });
+      cacheInflight.set(key, pending);
+      void pending.finally(() => cacheInflight.delete(key)).catch(() => undefined);
+    }
+    const result = await pending;
+    if (result === null) return NextResponse.json({ error: "rpc upstream unavailable" }, { status: 502 });
+    return new NextResponse(result.body, {
+      status: result.status,
+      headers: { "content-type": "application/json", "cache-control": "no-store", "x-strike-cluster": config.cluster },
     });
-    const out = await readUpstream(upstream);
-    if (out === null) return NextResponse.json({ error: "RPC response too large" }, { status: 502 });
-    return new NextResponse(out, {
-      status: upstream.status,
-      headers: {
-        "content-type": "application/json",
-        "cache-control": "no-store",
-        "x-strike-cluster": config.cluster,
-      },
-    });
-  } catch {
-    return NextResponse.json({ error: "rpc upstream unavailable" }, { status: 502 });
-  } finally {
-    clearTimeout(timer);
-    active -= 1;
   }
+
+  const response = await forward(config, text);
+  return response ?? NextResponse.json({ error: "RPC busy" }, { status: 503 });
 }

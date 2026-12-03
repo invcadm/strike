@@ -16,7 +16,7 @@ pnpm --filter @strike/app dev
 
 `STRIKE_CLUSTER` may replace `NEXT_PUBLIC_SOLANA_CLUSTER` for the server proxy. `RPC_UPSTREAM_URL` is server-only; never place a keyed URL in `NEXT_PUBLIC_*`. The browser uses same-origin `/api/rpc`. Proxy and browser both verify Solana genesis hash before transactions are enabled. `/api/rpc` health is at `GET /api/rpc`.
 
-Proxy controls: method allowlist, Strike-only `getProgramAccounts`, 100-address multiple-account cap, 64 KiB request / 2 MiB response caps, 20s timeout, 32 concurrent upstream calls, per-IP local limit and optional distributed limit. Configure `UPSTASH_REDIS_REST_URL` plus `UPSTASH_REDIS_REST_TOKEN`; without them, local limits remain per process. Optional overrides: `RPC_RATE_LIMIT_PER_MINUTE`, `RPC_MAX_RESPONSE_BYTES`, `RPC_MAX_CONCURRENT`.
+Proxy controls: method allowlist, Strike-only `getProgramAccounts`, 100-address multiple-account cap, 64 KiB request / 2 MiB response caps, 20s timeout, 32 concurrent upstream calls, 10s coalesced cache for Strike account scans, per-IP local limit and distributed limits. Set server-only `REDIS_URL` (Railway Redis) or `UPSTASH_REDIS_REST_URL` plus `UPSTASH_REDIS_REST_TOKEN`; without one, limits remain per process. Optional overrides: `RPC_RATE_LIMIT_PER_MINUTE`, `RPC_MAX_RESPONSE_BYTES`, `RPC_MAX_CONCURRENT`.
 
 ```powershell
 pnpm --filter @strike/app build
