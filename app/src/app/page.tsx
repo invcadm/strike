@@ -66,12 +66,15 @@ export default function Home() {
               below $68 at 20:00 UTC. A fixed payout, settled from a median of Pyth prices. Prediction-market traders
               get the same markets with a rule you can audit.
             </p>
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Link href="/hedge" className="inline-flex items-center rounded bg-amber px-5 py-3 text-sm font-medium text-ink transition hover:brightness-110">
                 Hedge my position
               </Link>
               <Link href="/markets" className="inline-flex items-center rounded border border-line-strong px-5 py-3 text-sm transition hover:border-amber hover:text-amber">
                 Browse markets
+              </Link>
+              <Link href="/about" className="px-2 py-3 text-sm text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-fg">
+                What is Strike?
               </Link>
             </div>
           </div>

@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/markets", label: "Markets" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/stats", label: "Stats" },
+  { href: "/about", label: "About" },
 ];
 
 export function Nav() {

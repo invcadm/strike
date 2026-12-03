@@ -16,9 +16,11 @@ const PRODUCT = [
 ];
 
 const READ = [
-  { href: "/markets", label: "Open markets" },
-  { href: "/stats", label: "Proofs and fees" },
+  { href: "/about", label: "About Strike" },
   { href: "/hedge", label: "How hedging works" },
+  { href: "/risk", label: "Risk disclosure" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
 ];
 
 function Col({ title, links }: { title: string; links: { href: string; label: string }[] }) {
@@ -79,9 +81,18 @@ export function Footer() {
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
           <p className="num text-[11px] uppercase tracking-[0.14em] text-dim">© 2026 Strike · MIT</p>
-          <p className="text-[11px] text-dim">
-            Contracts can expire worthless. Devnet only unless the banner says mainnet.
-          </p>
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-dim">
+            <span>Contracts can expire worthless. Not insurance.</span>
+            <Link href="/risk" className="hover:text-fg">
+              Risk
+            </Link>
+            <Link href="/privacy" className="hover:text-fg">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-fg">
+              Terms
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>
