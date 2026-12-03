@@ -52,7 +52,7 @@ export default function Home() {
     <div className="space-y-20 sm:space-y-24">
       <section className="relative -mx-4 overflow-hidden border-b border-line px-4 py-12 sm:-mx-6 sm:px-6 sm:py-16">
         <div className="pixel pointer-events-none absolute inset-0 -z-10 opacity-40" aria-hidden />
-        <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-end">
+        <div className="grid gap-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-center">
           <div className="space-y-7">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="chip amber">Pyth settlement</span>
@@ -80,7 +80,7 @@ export default function Home() {
             </div>
           </div>
 
-          <Tilt className="rounded">
+          <Tilt className="w-full max-w-md justify-self-end rounded">
             <TickFrame className="rounded border border-line bg-panel p-5">
               <LivePrice />
             <div className="mt-5 border-t border-line pt-3">
