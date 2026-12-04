@@ -16,6 +16,9 @@ keeper/.pending-seeds.json.tmp
 keeper/.spend-ledger.json
 keeper/.spend-ledger.json.tmp
 
+# TypeScript incremental build artifacts
+*.tsbuildinfo
+
 # keypairs (devnet only, never commit)
 *-wallet.json
 keys/
