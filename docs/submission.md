@@ -39,7 +39,7 @@ pm-AMM markets are resolved by whoever created them. Strike replaces that with a
 
 **Product surface.** `/hedge` takes a position (asset, size, collateral, liquidation price) and suggests the strike at or above it, quoting premium, fee, average price, implied probability and max payout. `/markets` lists today's strikes with live pm-AMM odds. `/portfolio` shows positions, sells and claims. `/proof/[id]` is the trust page: every bucket with its price and Pyth publish time, the median, the verdict, and pm-AMM's own result side by side.
 
-**Built on.** pm-AMM (market engine, MIT), Pyth (price feeds, `PriceUpdateV2`), and pm-AMM's burner-wallet kit. Strike adds the settlement program, the keeper, the SDK, the app, 21 integration tests against the real pm-AMM and Metaplex binaries via LiteSVM, and an audit script that recomputes every verdict from on-chain data.
+**Built on.** pm-AMM (market engine, MIT), Pyth (price feeds, `PriceUpdateV2`), and pm-AMM's burner-wallet kit. Strike adds the settlement program, the keeper, the SDK, the app, 23 integration tests against the real pm-AMM and Metaplex binaries via LiteSVM, and an audit script that recomputes every verdict from on-chain data.
 
 **What's real / what isn't.** Devnet only, test USDC. Four markets created, all four settled by the keeper and all four verified by an independent script that recomputes each verdict from on-chain bucket data; two of them were settled by a hosted keeper with no manual steps at all. Currently no market is open: the keeper wallet is out of devnet SOL and one series costs ~0.23 SOL, so the 2026-12-03 series cannot be created until it is topped up. Liquidity is house money seeded by the keeper, not external LPs. A gated admin `fallback_settle` exists for windows that fail to collect enough observations (1-day delay, emits an event, marked in the UI). No audit; pm-AMM itself has a single upgrade authority. The hedge form takes manual position input; it does not read Jupiter Perps yet.
 
@@ -52,5 +52,5 @@ Strike is an independent resolver for pm-AMM. We treat `resolve_market` as the m
 - **Working app anyone can use:** burner wallet, auto-funded with 1,000 test mUSDC plus a SOL top-up; a first trade takes one click.
 - **Interesting use case:** hedging a perp liquidation level with a daily binary market, not another generic "will X happen" board.
 - **Real integration:** the market authority is a program; resolution is a CPI, verifiable on the proof page and by `scripts/verify-settlement.cjs`.
-- **Engineering depth:** 21 LiteSVM cases against devnet binaries, 9 Rust unit tests, exponential-backoff keeper, `--dry-run`, audit script, metrics script.
+- **Engineering depth:** 23 LiteSVM cases against devnet binaries, 9 Rust unit tests, exponential-backoff keeper, `--dry-run`, audit script, metrics script.
 - **Honesty:** README documents exactly what is not real; the UI labels devnet/test money everywhere and never calls this insurance.

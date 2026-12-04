@@ -170,16 +170,25 @@ export async function settle(chain: Chain): Promise<number> {
 }
 
 export async function monitor(chain: Chain): Promise<void> {
-  const [sol, auth, usdc, markets] = await Promise.all([
+  const [sol, auth, usdc, markets, config] = await Promise.all([
     chain.conn.getBalance(chain.keeperKey),
     chain.conn.getBalance(chain.ix.authority),
     chain.tokenBalance(chain.keeperKey),
     chain.strikeMarkets().catch(() => []),
+    chain.program.account.config.fetch(chain.ix.config).catch(() => null),
   ]);
   const open = markets.filter((m) => m.status === STATUS_OPEN).length;
   log.info(
     `monitor: keeper ${(sol / LAMPORTS_PER_SOL).toFixed(3)} SOL, ${usdc} ${chain.env.collateralSymbol}; authority ${(auth / LAMPORTS_PER_SOL).toFixed(3)} SOL; markets ${markets.length} (${open} open)`,
   );
+  if (config) {
+    log.info(
+      `config: admin ${config.admin.toBase58()}, keeper ${config.keeper.toBase58()}, paused ${config.paused}, ` +
+        `mint ${config.collateralMint.toBase58()}`,
+    );
+  } else {
+    log.warn("config account not found");
+  }
   if (sol < 0.5 * LAMPORTS_PER_SOL) log.warn("keeper SOL low (<0.5)");
   if (usdc < chain.env.seedUsdc) log.warn(`keeper ${chain.env.collateralSymbol} below one seed (${chain.env.seedUsdc})`);
 }

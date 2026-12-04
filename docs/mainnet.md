@@ -28,11 +28,22 @@ closed to devnet.
 
 ## 1. Keys (do this before anything else)
 
-- **Upgrade authority + admin**: a multisig or offline key. Not the keeper.
+Four separate roles:
+
+- **Temporary deploy payer**: funded key used only for program upload/init. Never
+  becomes admin or upgrade authority.
 - **Keeper hot key**: separate, funded with only what it needs.
-- Program keypair: `keys/strike-program.json` → copy to
-  `target/deploy/strike-keypair.json` for the build.
-- Never commit keypairs. `keys/` and `.env*` are gitignored.
+- **Config admin**: cold key or multisig PDA. Installed atomically during `init`.
+- **Program upgrade authority**: cold key or multisig PDA. Installed immediately
+  after deploy.
+
+Program keypair: `keys/strike-program.json` → copy to
+`target/deploy/strike-keypair.json` for the build. Never commit keypairs; `keys/`
+and `.env*` are gitignored.
+
+The deploy script refuses to run unless deployer, keeper, admin and upgrade
+authority are distinct, both final addresses are repeated as confirmation
+variables, and RPC genesis is mainnet-beta.
 
 ### Preflight and funding
 
@@ -41,25 +52,15 @@ wsl -e bash /mnt/e/hackathon/scripts/wsl.sh bash scripts/mainnet-preflight.sh
 ```
 
 Read-only: prints public keys, mainnet balances, whether the program exists, and
-checks pm-AMM / USDC / Pyth. If it reports 0 SOL, fund the deploy wallet before
-continuing.
+checks pm-AMM / USDC / Pyth. Fund the **temporary deploy payer** with **≥ 3.5 SOL**
+for the peak (buffer + programdata). About 1.7 SOL is net after refunds. Fund the
+keeper separately for transaction fees and seed capital.
 
-Fund the deploy wallet (`keys/keeper.json`, `F9kanpnEoV7yBvqnWyPPoPDZ9SX8G6N5EVqm8vjuTqpe`)
-with **≥ 3.5 SOL** for the peak (buffer + programdata). About 1.7 SOL is net after
-the buffer refunds; keep headroom for `init` and the first markets.
+### Incident controls
 
-### Rotate the hot key and pause
-
-After `init`, the keeper key is both admin and market creator. Rotate the admin to a
-cold key, then move the program upgrade authority:
-
-```bash
-node keeper/dist/index.js set-admin <COLD_PUBKEY>
-solana program set-upgrade-authority 7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC \
-  --new-upgrade-authority <COLD_PUBKEY> --upgrade-authority keys/keeper.json
-```
-
-Incident controls: `node keeper/dist/index.js pause` / `unpause`.
+`pause` / `unpause` now require the current on-chain admin signer, not the keeper.
+For a multisig admin, execute the same instruction through the multisig. The keeper
+refuses if `STRIKE_ADMIN_KEYPAIR_JSON` does not match the current on-chain admin.
 
 ## 2. Build and deploy the program
 
@@ -70,6 +71,11 @@ wsl -e bash /mnt/e/hackathon/scripts/wsl.sh anchor build --arch v0
 # Required before deployment; also export the reviewed settlement limits from §3.
 export STRIKE_CLUSTER=mainnet-beta
 export COLLATERAL_MINT=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
+export MAINNET_DEPLOY_KEYPAIR=/secure/deployer.json
+export MAINNET_UPGRADE_AUTHORITY=<cold-pubkey-or-multisig-pda>
+export MAINNET_UPGRADE_AUTHORITY_CONFIRM=<same-value>
+export MAINNET_CONFIG_ADMIN=<cold-pubkey-or-multisig-pda>
+export MAINNET_CONFIG_ADMIN_CONFIRM=<same-value>
 
 # mainnet SOL budget: ~3.5 SOL peak while the buffer exists, ~1.7 SOL net after refund
 CONFIRM_MAINNET=1 wsl -e bash /mnt/e/hackathon/scripts/wsl.sh bash scripts/deploy-mainnet.sh
@@ -89,6 +95,8 @@ export RPC_URL=https://api.mainnet-beta.solana.com
 export STRIKE_CLUSTER=mainnet-beta
 export COLLATERAL_MINT=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
 export KEEPER_KEYPAIR_JSON='[...]'        # hot key, not the admin
+export STRIKE_INIT_PAYER_KEYPAIR_JSON=/secure/deployer.json
+export STRIKE_CONFIG_ADMIN=<cold-pubkey-or-multisig-pda>
 export STRIKE_BUCKET_SECS=120
 export STRIKE_BUCKET_COUNT=15
 export STRIKE_MIN_FILLED=12
@@ -96,10 +104,11 @@ export STRIKE_MAX_CONF_BPS=25
 export STRIKE_SETTLE_GRACE_SECS=60
 export STRIKE_FALLBACK_DELAY_SECS=21600   # 6h
 node keeper/dist/index.js init --series daily
+node keeper/dist/index.js verify-config --series daily
 ```
 
-The keeper validates every value and refuses to start if one is out of range or
-if the seed exceeds its ceiling.
+The keeper validates every value, refuses if mainnet admin/payer reuse operational
+keys, and verifies the deployed config against the reviewed environment.
 
 ## 4. Keeper spend limits
 
@@ -112,8 +121,9 @@ if the seed exceeds its ceiling.
 | `STRIKE_AUTHORITY_TOPUP` | 0.06 SOL | rent per market |
 | `STRIKE_MAX_AUTHORITY_TOPUP` | 0.2 SOL | hard ceiling |
 
-The daily seed counter is in-process; a restart resets it. Keep the keeper
-wallet's USDC balance itself at or below the daily cap you can afford.
+The daily seed counter and pending deposits live in the persistent ledgers, so a
+restart does not reset the cap. Keep the keeper wallet's USDC balance itself at or
+below the daily cap you can afford.
 
 Set `STRIKE_PENDING_SEEDS_PATH` and `STRIKE_SPEND_LEDGER_PATH` on a persistent,
 keeper-writable volume (defaults under `keeper/`). Deposit receipts are written

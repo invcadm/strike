@@ -6,12 +6,14 @@ use crate::state::{Config, ConfigParams, MAX_FEEDS};
 
 #[derive(Accounts)]
 pub struct InitConfig<'info> {
+    /// One-time payer. The final admin is supplied as an instruction argument so
+    /// initialization can atomically install a cold key or multisig PDA.
     #[account(mut)]
-    pub admin: Signer<'info>,
+    pub payer: Signer<'info>,
 
     #[account(
         init,
-        payer = admin,
+        payer = payer,
         space = 8 + Config::INIT_SPACE,
         seeds = [Config::SEED],
         bump,
@@ -67,9 +69,10 @@ pub fn apply_params(config: &mut Config, p: &ConfigParams) -> Result<()> {
     Ok(())
 }
 
-pub fn init_config_handler(ctx: Context<InitConfig>, params: ConfigParams) -> Result<()> {
+pub fn init_config_handler(ctx: Context<InitConfig>, params: ConfigParams, admin: Pubkey) -> Result<()> {
+    require!(admin != Pubkey::default(), StrikeError::InvalidConfig);
     let config = &mut ctx.accounts.config;
-    config.admin = ctx.accounts.admin.key();
+    config.admin = admin;
     config.paused = false;
     config.bump = ctx.bumps.config;
     apply_params(config, &params)

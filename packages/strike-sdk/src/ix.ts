@@ -78,10 +78,14 @@ export class StrikeIx {
     return pmMarketPda(marketId, this.pmAmm);
   }
 
-  initConfig(admin: PublicKey, p: ConfigParams): Promise<TransactionInstruction> {
+  /**
+   * `payer` funds the config account. `admin` is installed atomically as the final
+   * config admin, so a hot deployment payer never needs to become admin.
+   */
+  initConfig(payer: PublicKey, p: ConfigParams, admin: PublicKey = payer): Promise<TransactionInstruction> {
     return this.program.methods
-      .initConfig(configArg(p))
-      .accountsStrict({ admin, config: this.config, systemProgram: SystemProgram.programId })
+      .initConfig(configArg(p), admin)
+      .accountsStrict({ payer, config: this.config, systemProgram: SystemProgram.programId })
       .instruction();
   }
 

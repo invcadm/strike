@@ -13,8 +13,9 @@ before real money**. It is not a substitute for an independent audit.
   buckets and CPIs pm-AMM `resolve_market`. No server decides the outcome.
 - **The admin key is powerful.** It can `fallback_settle`, `update_config`,
   `set_admin`, `set_paused`, and (while the upgrade authority is live) replace
-  the program. On mainnet this key must be a multisig/cold key, not a Railway
-  secret.
+  the program. `init_config` installs the final admin atomically; mainnet tooling
+  requires that admin, deploy payer and keeper to be distinct. The final admin
+  must be a multisig/cold key, not a Railway secret.
 - **The keeper key is a hot key.** It creates markets, seeds liquidity and posts
   observations. It should **not** be the admin/upgrade authority on mainnet.
 - **The app is a convenience layer.** Anyone can verify every settlement with

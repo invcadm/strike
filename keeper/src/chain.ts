@@ -263,13 +263,14 @@ export class Chain {
       retry?: boolean;
       onSubmitted?: (submission: SubmissionReceipt) => void | Promise<void>;
       signers?: Keypair[];
+      payer?: Keypair;
     } = {},
   ): Promise<string | null> {
     if (this.env.dryRun) {
       log.info(`[dry-run] ${label}: ${ixs.map((i) => describeIx(i)).join(" | ")}`);
       return null;
     }
-    const payer = extraSigners[0] ?? this.env.keeper;
+    const payer = opts.payer ?? extraSigners[0] ?? this.env.keeper;
     return withRetry(
       label,
       async (attempt) => {

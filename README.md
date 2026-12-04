@@ -97,7 +97,7 @@ node keeper/dist/index.js run --series daily
 node scripts/verify-settlement.cjs
 ```
 
-**114 tests** — 9 Rust unit · 21 LiteSVM integration · 16 SDK · 33 keeper · 32 app · 4 settlement-verifier. CI runs the TypeScript suites, Rust unit tests, dependency audit and a secret scan. LiteSVM remains local-only.
+**118 tests** — 9 Rust unit · 23 LiteSVM integration · 16 SDK · 34 keeper · 32 app · 4 settlement-verifier. CI runs the TypeScript suites, Rust unit tests, dependency audit and a secret scan. LiteSVM remains local-only.
 
 ## Security
 

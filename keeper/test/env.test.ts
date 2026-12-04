@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Keypair } from "@solana/web3.js";
-import { loadEnv } from "../src/env";
+import { assertInitKeySeparation, loadEnv } from "../src/env";
 
 const KEY = JSON.stringify(Array.from(Keypair.generate().secretKey));
 
@@ -50,6 +50,38 @@ describe("keeper env limits", () => {
 
   it("rejects a non-numeric limit", () => {
     expect(() => loadEnv([], base({ STRIKE_SEED_USDC: "lots" }))).toThrow(/must be a number/);
+  });
+
+  it("requires separate deploy payer and cold admin on mainnet init", () => {
+    const keeper = Keypair.generate();
+    const payer = Keypair.generate();
+    const cold = Keypair.generate().publicKey.toBase58();
+    const mainnet = (over: Record<string, string>) =>
+      loadEnv(
+        [],
+        base({
+          RPC_URL: "https://api.mainnet-beta.solana.com",
+          KEEPER_KEYPAIR_JSON: JSON.stringify(Array.from(keeper.secretKey)),
+          STRIKE_INIT_PAYER_KEYPAIR_JSON: JSON.stringify(Array.from(payer.secretKey)),
+          STRIKE_CONFIG_ADMIN: cold,
+          ...over,
+        }),
+      );
+
+    expect(() => assertInitKeySeparation(mainnet({}))).not.toThrow();
+    expect(() => assertInitKeySeparation(mainnet({ STRIKE_CONFIG_ADMIN: keeper.publicKey.toBase58() }))).toThrow(
+      /Config.admin/,
+    );
+    expect(() => assertInitKeySeparation(mainnet({ STRIKE_CONFIG_ADMIN: payer.publicKey.toBase58() }))).toThrow(
+      /Config.admin/,
+    );
+    expect(() =>
+      assertInitKeySeparation(
+        mainnet({
+          STRIKE_INIT_PAYER_KEYPAIR_JSON: JSON.stringify(Array.from(keeper.secretKey)),
+        }),
+      ),
+    ).toThrow(/init payer/);
   });
 
   it("enables authenticated Hermes backfill only with a key", () => {

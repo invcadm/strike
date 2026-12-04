@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { Keypair, PublicKey } from "@solana/web3.js";
 import { FailedTransactionMetadata } from "litesvm";
 import { PYTH_RECEIVER_CORE, TOKEN_METADATA_PROGRAM_ID, windowEnd } from "@strike/sdk";
-import { ETH_FEED, Harness, USDC } from "./harness";
+import { ETH_FEED, Harness, SOL_FEED, USDC } from "./harness";
 
 const P = (usd: number) => BigInt(Math.round(usd * 1e8));
 const STRIKE = P(70);
@@ -333,6 +333,54 @@ describe("strike program (LiteSVM, pm-AMM + Metaplex from devnet)", () => {
       h.ok([await h.ix.settle(m.pmMarket)], [h.keeper]);
       const pu = h.setPriceUpdate({ price: P(1), publishTime: m.args.tradingEndTs + 481 });
       h.fail([await h.ix.recordObservation(m.strikeMarket, pu, 4)], [h.keeper], "AlreadySettled");
+    });
+
+    it("init_config installs a different cold admin atomically", async () => {
+      const fresh = new Harness();
+      const payer = Keypair.generate();
+      fresh.svm.airdrop(payer.publicKey, 10_000_000_000n);
+      const coldAdmin = Keypair.generate().publicKey;
+      const params = {
+        keeper: fresh.keeper.publicKey,
+        collateralMint: fresh.mint.publicKey,
+        allowedFeeds: [SOL_FEED],
+        bucketSecs: 120,
+        bucketCount: 5,
+        minFilled: 4,
+        maxConfBps: 50,
+        settleGraceSecs: 60,
+        fallbackDelaySecs: 3600,
+      };
+      fresh.ok([await fresh.ix.initConfig(payer.publicKey, params, coldAdmin)], [payer]);
+      const account = fresh.svm.getAccount(fresh.ix.config);
+      expect(account).toBeTruthy();
+      const config = fresh.strikeProgram.coder.accounts.decode("config", Buffer.from(account!.data));
+      expect(config.admin.equals(coldAdmin)).toBe(true);
+      expect(config.keeper.equals(fresh.keeper.publicKey)).toBe(true);
+      // The temporary payer has no admin power.
+      fresh.fail([await fresh.ix.setPaused(payer.publicKey, true)], [payer], "Unauthorized");
+    });
+
+    it("init_config rejects the default pubkey as admin", async () => {
+      const fresh = new Harness();
+      const payer = Keypair.generate();
+      fresh.svm.airdrop(payer.publicKey, 10_000_000_000n);
+      const params = {
+        keeper: fresh.keeper.publicKey,
+        collateralMint: fresh.mint.publicKey,
+        allowedFeeds: [SOL_FEED],
+        bucketSecs: 120,
+        bucketCount: 5,
+        minFilled: 4,
+        maxConfBps: 50,
+        settleGraceSecs: 60,
+        fallbackDelaySecs: 3600,
+      };
+      fresh.fail(
+        [await fresh.ix.initConfig(payer.publicKey, params, PublicKey.default)],
+        [payer],
+        "InvalidConfig",
+      );
     });
 
     it("settle twice in one transaction fails atomically", async () => {

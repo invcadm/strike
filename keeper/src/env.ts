@@ -10,6 +10,12 @@ export interface KeeperEnv {
   rpcUrl: string;
   rpcFallbackUrl: string;
   keeper: Keypair;
+  /** One-time payer for `init`; mainnet must not reuse the hot keeper. */
+  initPayer: Keypair;
+  /** Final Config.admin installed atomically by `init`. */
+  configAdmin: PublicKey;
+  /** Optional private admin key for direct pause/admin commands; multisig uses external tooling. */
+  adminKeypair?: Keypair;
   collateralMint: PublicKey;
   collateralSymbol: string;
   assets: Asset[];
@@ -98,6 +104,17 @@ function resolveIdl(root: string, env: NodeJS.ProcessEnv): string {
   return path.join(root, "target", "idl", "strike.json");
 }
 
+/** Mainnet initialization must not retain admin/upgrade power on operational keys. */
+export function assertInitKeySeparation(env: KeeperEnv): void {
+  if (env.cluster !== "mainnet-beta") return;
+  if (env.initPayer.publicKey.equals(env.keeper.publicKey)) {
+    throw new Error("mainnet init payer must be separate from the hot keeper key");
+  }
+  if (env.configAdmin.equals(env.keeper.publicKey) || env.configAdmin.equals(env.initPayer.publicKey)) {
+    throw new Error("mainnet Config.admin must be a cold key or multisig PDA, distinct from keeper and init payer");
+  }
+}
+
 export function loadEnv(argv = process.argv.slice(2), env = process.env): KeeperEnv {
   const flag = (name: string) => argv.includes(`--${name}`);
   const opt = (name: string) => {
@@ -151,12 +168,22 @@ export function loadEnv(argv = process.argv.slice(2), env = process.env): Keeper
   const hermesUrl = env.PYTH_HERMES_URL?.trim() || (hermesApiKey ? "https://pyth.dourolabs.app/hermes" : undefined);
   if (hermesUrl && !hermesApiKey) throw new Error("PYTH_API_KEY is required when PYTH_HERMES_URL is set");
 
+  const keeper = loadKeypair(env.KEEPER_KEYPAIR_JSON ?? env.KEEPER_KEYPAIR ?? path.join(root, "keys", "keeper.json"), root);
+  const initPayer = env.STRIKE_INIT_PAYER_KEYPAIR_JSON
+    ? loadKeypair(env.STRIKE_INIT_PAYER_KEYPAIR_JSON, root)
+    : keeper;
+  const configAdmin = new PublicKey(env.STRIKE_CONFIG_ADMIN ?? keeper.publicKey.toBase58());
+  const adminKeypair = env.STRIKE_ADMIN_KEYPAIR_JSON ? loadKeypair(env.STRIKE_ADMIN_KEYPAIR_JSON, root) : undefined;
+
   return {
     cluster,
     rpcUrl,
     rpcFallbackUrl:
       env.RPC_FALLBACK_URL ?? (mainnet ? "https://api.mainnet-beta.solana.com" : "https://api.devnet.solana.com"),
-    keeper: loadKeypair(env.KEEPER_KEYPAIR_JSON ?? env.KEEPER_KEYPAIR ?? path.join(root, "keys", "keeper.json"), root),
+    keeper,
+    initPayer,
+    configAdmin,
+    adminKeypair,
     collateralMint: new PublicKey(env.COLLATERAL_MINT ?? collateralMintFor(cluster).toBase58()),
     collateralSymbol: mainnet ? "USDC" : "mUSDC",
     assets: (opt("assets") ?? env.STRIKE_ASSETS ?? "SOL").split(",") as Asset[],

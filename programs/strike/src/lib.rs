@@ -26,8 +26,8 @@ declare_id!("7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC");
 pub mod strike {
     use super::*;
 
-    pub fn init_config(ctx: Context<InitConfig>, params: ConfigParams) -> Result<()> {
-        instructions::config::init_config_handler(ctx, params)
+    pub fn init_config(ctx: Context<InitConfig>, params: ConfigParams, admin: Pubkey) -> Result<()> {
+        instructions::config::init_config_handler(ctx, params, admin)
     }
 
     /// Only affects markets created after the change.

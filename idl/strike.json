@@ -245,7 +245,11 @@
       ],
       "accounts": [
         {
-          "name": "admin",
+          "name": "payer",
+          "docs": [
+            "One-time payer. The final admin is supplied as an instruction argument so",
+            "initialization can atomically install a cold key or multisig PDA."
+          ],
           "writable": true,
           "signer": true
         },
@@ -281,6 +285,10 @@
               "name": "ConfigParams"
             }
           }
+        },
+        {
+          "name": "admin",
+          "type": "pubkey"
         }
       ]
     },
