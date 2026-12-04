@@ -17,7 +17,7 @@
 5. Buy YES or NO on a live market.
 6. Open `/proof/<pm-market>` for a settled market and inspect every Pyth bucket, median, verdict and pm-AMM result.
 
-Two daily markets are open (`SOL<65.50`, `SOL<66.00`, close 2026-12-04 20:00 UTC). Four settled markets have been independently recomputed: **4/4 passed**, zero fallback settlements.
+The keeper creates the next daily series automatically after each 20:00 UTC close and seeds it, so `/markets` always has a live board. Four settled markets have been independently recomputed: **4/4 passed**, zero fallback settlements. `/stats` and each `/proof/<pm-market>` page are computed from chain, not from a database.
 
 ## What it is
 

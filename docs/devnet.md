@@ -58,6 +58,6 @@ Fast series (10-minute markets), created 2026-12-02 09:58 UTC, trading ends 10:1
 
 Seed liquidity 100 mUSDC each (fast-series demo size): `2F8apXvYJoRwXjQLY3cAyBSgjy4daHr9msYGnVjGPfcnUemengn1HjPr3rAeBJFGAPm26v5i7bZ5poyx8BTAnYSn`, `38fqhKBDJUWac6VeDyreZaRkd1mFMThFKHV1kWRtdMPRHEJ76KjkQfU4qP4X8caxQdEMYdRyGDFjYAPEMT9hdoJT`.
 
-Daily series (20:00 UTC expiry, 15 buckets, min 12): created by the keeper at 20:30 UTC for the next day.
+Daily series (20:00 UTC expiry, 15 buckets, min 12): created by the keeper for the next day, once per expiry. `createSeries` skips creation when any market already exists for the planned `tradingEndTs`, so a moving spot cannot mint a new market (and a new authority top-up) on every tick; it only fills in missing seed liquidity.
 
 Refresh this file with `node scripts/devnet-status.cjs`.

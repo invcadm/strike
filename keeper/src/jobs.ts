@@ -1,6 +1,6 @@
 import { LAMPORTS_PER_SOL, SystemProgram } from "@solana/web3.js";
 import { ASSETS, STATUS_OPEN, filledCount } from "@strike/sdk";
-import { BN, Chain, TransactionSubmissionError } from "./chain";
+import { BN, Chain, type StrikeMarketView, TransactionSubmissionError } from "./chain";
 import { clearPendingSeed, creditSeed, readPendingSeeds, savePendingSeed, spentOnDay } from "./ledger";
 import { log } from "./log";
 import { inWindow, planObservations, planSettlements, FeedSample } from "./plan";
@@ -15,7 +15,26 @@ export async function createSeries(chain: Chain): Promise<void> {
   const env = chain.env;
   const now = await chain.now();
   const endTs = plannedExpiry(env.series, now, env.dailyHourUtc, env.fastDurationSecs);
+
+  // One series per expiry, whatever the spot does. The ladder is derived from the
+  // live price, so re-running creation every tick would mint a new market (and a
+  // new 0.06 SOL authority top-up) each time price moved. If any market already
+  // exists for this expiry we only fill in missing liquidity.
+  let existing: StrikeMarketView[];
+  try {
+    existing = await chain.strikeMarkets();
+  } catch (e) {
+    log.warn(`createSeries: cannot list markets (${(e as Error).message}); skipping creation this run`);
+    return;
+  }
+
   for (const asset of env.assets) {
+    const series = existing.filter((m) => m.feedId === ASSETS[asset].feedId && m.tradingEndTs === endTs);
+    if (series.length) {
+      for (const m of series) await seedIfEmpty(chain, m.pmMarket, `series-${asset}-${endTs}`);
+      continue;
+    }
+
     const spot = await chain.spot(asset);
     if (now - spot.publishTime > MAX_SPOT_AGE_SECS) {
       log.warn(`createSeries: ${asset} spot is ${now - spot.publishTime}s old, skipping`);
