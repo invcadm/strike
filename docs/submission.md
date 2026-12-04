@@ -6,6 +6,7 @@ Paste-ready answers. Last updated 2026-12-04. Live submission build runs on devn
 
 - **Live app:** https://strike-finance.vercel.app
 - **Repo (MIT):** https://github.com/invincibleadm-stack/strike
+- **Long description (formatted):** [`docs/project-description.md`](project-description.md) — the full write-up with diagrams, evidence tables and the honest-limits section
 - **Demo video script:** `docs/demo-script.md` (record against live devnet app)
 - **Pitch video:** record from the script; no paid assets required
 - **Program (devnet):** `7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC`
@@ -25,6 +26,9 @@ Strike is an open-source Pyth settlement engine for pm-AMM, with daily SOL/ETH/B
 pm-AMM markets are resolved by whoever created them. Strike replaces that with a program: it creates the market through CPI so the market authority is a program address, collects Pyth prices into fixed time buckets after trading closes, and resolves from the median. Then it puts a daily "SOL closes below $X" market on top, so a perp trader can hedge the price where they get liquidated.
 
 ## Long description
+
+Plain-text version for form fields. The formatted long-form version with diagrams, the
+settlement walkthrough and the evidence tables is [`project-description.md`](project-description.md).
 
 **Problem.** A prediction market is only as good as its resolution. pm-AMM, the Paradigm AMM on Solana, ships with an admin-only `resolve_market`: the market creator types the winning side. For a market that pays real money on a price, that is the weakest link.
 
