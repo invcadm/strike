@@ -310,6 +310,191 @@
   box-shadow: none;
 }
 
+/* ── wallet adapter ───────────────────────────────────────────────────── */
+
+/*
+ * The adapter ships its own stylesheet, but it imports DM Sans from Google
+ * Fonts (blocked by our CSP) and hard-codes a purple modal. Those classes are
+ * styled here instead, in the same paper/ink system as the rest of the app.
+ */
+.wallet-adapter-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1040;
+  overflow-y: auto;
+  background: color-mix(in oklab, var(--bg) 55%, transparent);
+  opacity: 0;
+  transition: opacity 150ms linear;
+  backdrop-filter: blur(6px);
+}
+.wallet-adapter-modal.wallet-adapter-modal-fade-in {
+  opacity: 1;
+}
+.wallet-adapter-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in oklab, var(--fg) 34%, transparent);
+}
+.wallet-adapter-modal-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100dvh - 2rem);
+  margin: 1rem;
+  padding: 1rem 0;
+}
+.wallet-adapter-modal-wrapper {
+  position: relative;
+  z-index: 1050;
+  display: flex;
+  flex: 1;
+  max-width: 400px;
+  flex-direction: column;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-plate);
+  font-family: var(--font-sans);
+}
+.wallet-adapter-modal-wrapper .wallet-adapter-button {
+  width: 100%;
+}
+.wallet-adapter-modal-button-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 120ms, border-color 120ms;
+}
+.wallet-adapter-modal-button-close:hover {
+  color: var(--fg);
+  border-color: var(--line-strong);
+}
+.wallet-adapter-modal-button-close svg {
+  fill: currentColor;
+}
+.wallet-adapter-modal-title {
+  margin: 0;
+  padding: 40px 32px 24px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  text-align: left;
+  color: var(--fg);
+}
+.wallet-adapter-modal-list {
+  width: 100%;
+  margin: 0;
+  padding: 0 8px 8px;
+  list-style: none;
+}
+.wallet-adapter-modal-list li + li {
+  border-top: 1px solid var(--line);
+}
+.wallet-adapter-modal-list .wallet-adapter-button,
+.wallet-adapter-button {
+  display: flex;
+  height: auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms;
+}
+.wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover,
+.wallet-adapter-button:not([disabled]):hover {
+  background: var(--raise);
+}
+.wallet-adapter-button[disabled] {
+  color: var(--dim);
+  cursor: not-allowed;
+}
+.wallet-adapter-button:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: -2px;
+}
+.wallet-adapter-modal-list .wallet-adapter-button span {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wallet-adapter-button-start-icon,
+.wallet-adapter-button-end-icon,
+.wallet-adapter-button-start-icon img,
+.wallet-adapter-button-end-icon img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+}
+.wallet-adapter-button-start-icon {
+  margin-right: 2px;
+}
+.wallet-adapter-modal-middle {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0 16px 16px;
+}
+.wallet-adapter-modal-list-more {
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 6px;
+  padding: 10px 14px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.wallet-adapter-modal-list-more:hover {
+  color: var(--fg);
+}
+.wallet-adapter-modal-list-more svg {
+  fill: currentColor;
+  transition: transform 150ms;
+}
+.wallet-adapter-modal-list-more-icon-rotate {
+  transform: rotate(180deg);
+}
+.wallet-adapter-modal-collapse-button svg {
+  fill: currentColor;
+}
+.wallet-adapter-modal-collapse-button.wallet-adapter-modal-collapse-button-active svg {
+  transform: rotate(180deg);
+  transition: transform 150ms ease-in;
+}
+
 /* ── data ─────────────────────────────────────────────────────────────── */
 
 /* Dense ledger table: mono heads, hairline rows, no zebra. */

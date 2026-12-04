@@ -9,7 +9,9 @@ import "@fontsource/space-grotesk/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
-import "@solana/wallet-adapter-react-ui/styles.css";
+// No @solana/wallet-adapter-react-ui/styles.css: it imports DM Sans from Google
+// Fonts (blocked by our CSP) and ships an off-palette purple modal. The adapter
+// classes are styled in globals.css instead.
 import { Footer } from "@/components/footer";
 import { LaunchBanner } from "@/components/launch-banner";
 import { Nav } from "@/components/nav";

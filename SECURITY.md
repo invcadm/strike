@@ -66,9 +66,11 @@ pattern worth taking is the one they describe and this app already uses: the app
 every transaction and the wallet only signs it, so there is no server-side key custody.
 
 One consequence of our stricter CSP: `@solana/wallet-adapter-react-ui/styles.css` contains
-an `@import` of Google's DM Sans. The CSP blocks it, so the wallet modal falls back to the
-app font. That is intentional; do not add `fonts.googleapis.com` to `style-src` just to
-silence the console.
+an `@import` of Google's DM Sans, which the CSP blocks. Rather than allowlisting
+`fonts.googleapis.com` in `style-src`, the app no longer imports that stylesheet at all:
+the adapter's modal classes are styled in `globals.css` on the app's own type and tokens
+(`app/src/app/layout.tsx` has the note). That keeps every font self-hosted and the modal
+on-palette. Do not add `fonts.googleapis.com` to `style-src`.
 
 ## Web app review (2026-12-03)
 
