@@ -1,34 +1,31 @@
+import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-/** Thin-ruled card, 4px radius — the reference site's `.card`. */
-export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded border border-line bg-panel ${className}`}>{children}</section>;
-}
-
-/** Four corner ticks, used on hero/feature blocks. */
-export function TickFrame({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const tick = "pointer-events-none absolute size-2.5 border-amber/70";
-  return (
-    <div className={`relative ${className}`}>
-      <span className={`${tick} -left-px -top-px border-l border-t`} aria-hidden />
-      <span className={`${tick} -right-px -top-px border-r border-t`} aria-hidden />
-      <span className={`${tick} -bottom-px -left-px border-b border-l`} aria-hidden />
-      <span className={`${tick} -bottom-px -right-px border-b border-r`} aria-hidden />
-      {children}
-    </div>
-  );
+/** The one raised surface: paper, hairline border, layered shadow. */
+export function Sheet({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`sheet ${className}`}>{children}</div>;
 }
 
 export function Eyebrow({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <p className={`eyebrow ${className}`}>{children}</p>;
 }
 
-export function PageHead({ eyebrow, title, children }: { eyebrow: string; title: ReactNode; children?: ReactNode }) {
+export function PageHead({
+  eyebrow,
+  title,
+  children,
+}: {
+  eyebrow: string;
+  title: ReactNode;
+  children?: ReactNode;
+}) {
   return (
-    <header className="mb-8 space-y-3 sm:mb-10">
+    <header className="mb-10 space-y-5 sm:mb-14">
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h1 className="display text-4xl sm:text-5xl">{title}</h1>
-      {children ? <div className="max-w-2xl text-[15px] leading-relaxed text-muted">{children}</div> : null}
+      <h1 className="display text-[clamp(2.1rem,6vw,3.6rem)]">{title}</h1>
+      {children ? (
+        <div className="max-w-2xl text-[15px] leading-relaxed text-muted sm:text-base">{children}</div>
+      ) : null}
     </header>
   );
 }
@@ -45,11 +42,11 @@ export function SectionHead({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-      <div className="max-w-2xl space-y-2">
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div className="max-w-2xl space-y-3">
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <h2 className="text-2xl sm:text-3xl">{title}</h2>
-        {children ? <p className="text-sm leading-relaxed text-muted">{children}</p> : null}
+        <h2 className="display text-[clamp(1.5rem,3.6vw,2.25rem)]">{title}</h2>
+        {children ? <p className="text-sm leading-relaxed text-muted sm:text-[15px]">{children}</p> : null}
       </div>
       {action}
     </div>
@@ -68,10 +65,12 @@ export function Stat({
   accent?: boolean;
 }) {
   return (
-    <div className="min-w-0 space-y-1">
+    <div className="min-w-0 space-y-1.5">
       <p className="eyebrow">{label}</p>
-      <p className={`num truncate text-xl sm:text-2xl ${accent ? "text-amber" : "text-fg"}`}>{value}</p>
-      {sub ? <p className="num text-xs text-muted">{sub}</p> : null}
+      <p className={`num truncate text-[19px] leading-none sm:text-[23px] ${accent ? "text-fg" : "text-fg/90"}`}>
+        {value}
+      </p>
+      {sub ? <p className="num truncate text-[11px] text-muted">{sub}</p> : null}
     </div>
   );
 }
@@ -79,9 +78,9 @@ export function Stat({
 /** label ........ value row, used by quote blocks. */
 export function Row({ label, value, strong = false }: { label: ReactNode; value: ReactNode; strong?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-line/60 py-1.5 last:border-0">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className={`num text-right text-sm ${strong ? "text-fg" : "text-fg/85"}`}>{value}</dd>
+    <div className="flex items-baseline justify-between gap-4 border-b border-line/70 py-2 last:border-0">
+      <dt className="text-[13px] text-muted">{label}</dt>
+      <dd className={`num text-right text-[13px] ${strong ? "text-fg" : "text-fg/80"}`}>{value}</dd>
     </div>
   );
 }
@@ -106,10 +105,10 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "quiet" }) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded px-4 py-2.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-40";
+    "inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-35";
   const v = {
-    primary: "depth bg-amber text-ink hover:brightness-110",
-    ghost: "border border-line-strong text-fg hover:border-amber hover:text-amber",
+    primary: "lift bg-fg text-contrast",
+    ghost: "border border-line-strong text-fg hover:border-fg",
     quiet: "text-muted hover:text-fg",
   }[variant];
   return <button {...props} className={`${base} ${v} ${className}`} />;
@@ -122,18 +121,18 @@ export function Field({
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: ReactNode; suffix?: string }) {
   return (
-    <label className="block space-y-1.5">
+    <label className="block space-y-2">
       <span className="eyebrow block">{label}</span>
-      <span className="flex items-center rounded border border-line-strong bg-panel focus-within:border-amber">
+      <span className="flex items-center rounded-[var(--radius-control)] border border-line bg-transparent transition-colors focus-within:border-fg">
         <input
           inputMode="decimal"
           autoComplete="off"
           {...props}
-          className="num w-full min-w-0 bg-transparent px-3 py-2.5 text-base text-fg placeholder:text-dim focus:outline-none"
+          className="num w-full min-w-0 bg-transparent px-3 py-2.5 text-[15px] text-fg placeholder:text-dim focus:outline-none"
         />
-        {suffix ? <span className="num pr-3 text-xs text-muted">{suffix}</span> : null}
+        {suffix ? <span className="num shrink-0 pr-3 text-[11px] uppercase tracking-wider text-muted">{suffix}</span> : null}
       </span>
-      {hint ? <span className="block text-xs text-muted">{hint}</span> : null}
+      {hint ? <span className="block text-[11px] leading-relaxed text-muted">{hint}</span> : null}
     </label>
   );
 }
@@ -152,14 +151,14 @@ export function Segmented<T extends string>({
   disabled?: boolean;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <span className="eyebrow block">{label}</span>
       <div
         role="radiogroup"
         aria-label={label}
-        className="grid auto-cols-fr grid-flow-col gap-px overflow-hidden rounded border border-line-strong bg-line-strong"
+        className="grid auto-cols-fr grid-flow-col border border-line"
       >
-        {options.map((o) => (
+        {options.map((o, i) => (
           <button
             key={o.value}
             type="button"
@@ -167,12 +166,16 @@ export function Segmented<T extends string>({
             aria-checked={value === o.value}
             disabled={disabled || o.disabled}
             onClick={() => onChange(o.value)}
-            className={`px-3 py-2 text-sm transition-colors disabled:cursor-not-allowed ${
-              value === o.value ? "bg-raise text-amber" : "bg-panel text-muted hover:text-fg"
+            className={`px-3 py-2 text-[13px] transition-colors disabled:cursor-not-allowed ${
+              i > 0 ? "border-l border-line" : ""
+            } ${
+              value === o.value ? "bg-fg text-contrast" : "text-muted hover:text-fg"
             } disabled:text-dim disabled:hover:text-dim`}
           >
             {o.label}
-            {o.note ? <span className="ml-1.5 font-mono text-[10px] uppercase tracking-wider text-dim">{o.note}</span> : null}
+            {o.note ? (
+              <span className="ml-1.5 font-mono text-[9px] uppercase tracking-[0.12em] opacity-60">{o.note}</span>
+            ) : null}
           </button>
         ))}
       </div>
@@ -182,19 +185,21 @@ export function Segmented<T extends string>({
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded border border-dashed border-line-strong px-6 py-12 text-center">
-      <p className="font-display text-2xl">{title}</p>
-      {children ? <div className="mx-auto mt-2 max-w-md text-sm text-muted">{children}</div> : null}
+    <div className="border border-dashed border-line-strong px-6 py-14 text-center">
+      <p className="display text-2xl">{title}</p>
+      {children ? <div className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted">{children}</div> : null}
     </div>
   );
 }
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded bg-raise ${className}`} />;
+  return <div className={`animate-pulse bg-raise ${className}`} />;
 }
 
 export function ErrorNote({ children }: { children: ReactNode }) {
-  return <p className="rounded border border-bad/30 bg-bad/5 px-3 py-2 text-sm text-bad">{children}</p>;
+  return (
+    <p className="border-l-2 border-bad bg-bad/5 px-3 py-2 text-sm text-bad">{children}</p>
+  );
 }
 
 export function ExtLink({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
@@ -203,9 +208,32 @@ export function ExtLink({ href, children, className = "" }: { href: string; chil
       href={href}
       target="_blank"
       rel="noreferrer"
-      className={`underline decoration-line-strong underline-offset-4 hover:text-amber hover:decoration-amber ${className}`}
+      className={`underline decoration-line-strong underline-offset-4 hover:text-fg hover:decoration-fg ${className}`}
     >
       {children}
     </a>
+  );
+}
+
+/** Inline arrow link used across sections. */
+export function ArrowLink({
+  href,
+  children,
+  className = "",
+}: {
+  href: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className={`group inline-flex items-center gap-2 text-[13px] text-fg underline-offset-4 hover:underline ${className}`}
+    >
+      {children}
+      <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-1">
+        →
+      </span>
+    </Link>
   );
 }

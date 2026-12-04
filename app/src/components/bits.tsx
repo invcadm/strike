@@ -26,11 +26,11 @@ export function TimeLeft({ to, now, ended = "ended" }: { to: number; now: number
 /** The exact settlement rule, shown next to every buy button. */
 export function RuleBox({ rule, proofHref }: { rule: string; proofHref?: string }) {
   return (
-    <div className="space-y-2 border-l-2 border-amber/60 pl-3">
+    <div className="space-y-2 border-l-2 border-fg pl-3.5">
       <p className="eyebrow">Settlement rule</p>
       <p className="text-[13px] leading-relaxed text-fg/85">{rule}</p>
       {proofHref ? (
-        <Link href={proofHref} className="inline-block text-xs text-muted underline underline-offset-4 hover:text-amber">
+        <Link href={proofHref} className="inline-block text-[11px] text-muted underline underline-offset-4 hover:text-fg">
           See the proof page
         </Link>
       ) : null}
@@ -41,7 +41,7 @@ export function RuleBox({ rule, proofHref }: { rule: string; proofHref?: string 
 export function QuoteAge({ ageMs, stale }: { ageMs: number; stale: boolean }) {
   if (!Number.isFinite(ageMs)) return <span className="num text-xs text-muted">quoting…</span>;
   return (
-    <span className={`num text-xs ${stale ? "text-amber" : "text-muted"}`}>
+    <span className={`num text-xs ${stale ? "text-fg" : "text-muted"}`}>
       {stale ? "refreshing quote…" : `quote ${Math.max(0, Math.floor(ageMs / 1000))}s old`}
     </span>
   );

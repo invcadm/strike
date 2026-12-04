@@ -18,7 +18,7 @@ export function LaunchBanner() {
 }
 
 function Banner({ tone, text }: { tone: "good" | "amber" | "bad"; text: string }) {
-  const dot = tone === "good" ? "bg-good" : tone === "bad" ? "bg-bad" : "bg-amber";
+  const dot = tone === "good" ? "bg-good" : tone === "bad" ? "bg-bad" : "bg-fg";
   return (
     <div className="border-b border-line bg-panel">
       <p className="mx-auto flex max-w-6xl items-center justify-center gap-2 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">

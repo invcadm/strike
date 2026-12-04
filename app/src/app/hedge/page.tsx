@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { QuoteAge, RuleBox, TxNote } from "@/components/bits";
 import { NO_MARKETS } from "@/components/market-card";
 import { useMarkets, useSolPrice, useWallet } from "@/components/providers";
-import { Button, Empty, Eyebrow, Field, PageHead, Panel, Row, Segmented, Skeleton } from "@/components/ui";
+import { Button, Empty, Eyebrow, Field, PageHead, Row, Segmented, Sheet, Skeleton } from "@/components/ui";
 import { USDC_UNIT, IS_MAINNET } from "@/lib/config";
 import { parseNum, pct, units, usd, duration } from "@/lib/format";
 import { useNow } from "@/lib/hooks";
@@ -69,10 +69,10 @@ export default function HedgePage() {
         strike. It does not track mid-day wicks.
       </PageHead>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
-        <div className="space-y-8">
-          <Panel className="space-y-5 p-5">
-            <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-10 lg:grid-cols-[1fr_400px] lg:gap-12">
+        <div className="space-y-10">
+          <section className="border-t border-line pt-6">
+            <div className="grid gap-5 sm:grid-cols-2">
               <Segmented
                 label="Asset"
                 disabled={busy}
@@ -95,36 +95,40 @@ export default function HedgePage() {
                 ]}
               />
             </div>
-            <div className="grid gap-4 sm:grid-cols-3">
+
+            <div className="mt-6 grid gap-5 sm:grid-cols-3">
               <Field label="Position size" suffix="SOL" value={size} onChange={(e) => setSize(e.target.value)} placeholder="25" disabled={busy} />
               <Field label="Collateral" suffix="USD" value={collateral} onChange={(e) => setCollateral(e.target.value)} placeholder="500" disabled={busy} />
               <Field label="Liquidation price" suffix="USD" value={liq} onChange={(e) => setLiq(e.target.value)} placeholder="68.00" disabled={busy} />
             </div>
-            <dl className="grid grid-cols-3 gap-4 border-t border-line pt-4 text-sm">
+
+            <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-line pt-5">
               <div>
                 <dt className="eyebrow">SOL now</dt>
-                <dd className="num mt-1">{usd(spot)}</dd>
+                <dd className="num mt-1.5 text-[15px]">{usd(spot)}</dd>
               </div>
               <div>
                 <dt className="eyebrow">Liq. distance</dt>
-                <dd className={`num mt-1 ${liqDist != null && liqDist < 0 ? "text-bad" : ""}`}>{liqDist != null ? pct(liqDist) : "—"}</dd>
+                <dd className={`num mt-1.5 text-[15px] ${liqDist != null && liqDist < 0 ? "text-bad" : ""}`}>
+                  {liqDist != null ? pct(liqDist) : "—"}
+                </dd>
               </div>
               <div>
                 <dt className="eyebrow">Leverage</dt>
-                <dd className="num mt-1">{leverage ? `${leverage.toFixed(1)}×` : "—"}</dd>
+                <dd className="num mt-1.5 text-[15px]">{leverage ? `${leverage.toFixed(1)}×` : "—"}</dd>
               </div>
             </dl>
-          </Panel>
+          </section>
 
-          <section className="space-y-3">
-            <div className="flex items-end justify-between">
+          <section>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
               <Eyebrow>Open SOL strikes · pays if close is below</Eyebrow>
-              {selected ? <span className="num text-xs text-muted">closes {utcStamp(selected.tradingEndTs)}</span> : null}
+              {selected ? <span className="num text-[11px] text-muted">closes {utcStamp(selected.tradingEndTs)}</span> : null}
             </div>
             {markets.loading && !markets.data ? (
-              <Skeleton className="h-20" />
+              <Skeleton className="mt-4 h-20" />
             ) : candidates.length ? (
-              <div className="flex flex-wrap gap-2">
+              <div className="rail mt-4 sm:flex-wrap sm:overflow-visible">
                 {candidates.map((m) => {
                   const active = selected?.key === m.key;
                   const yes = impliedYes(m, now);
@@ -134,12 +138,13 @@ export default function HedgePage() {
                       type="button"
                       disabled={busy}
                       onClick={() => setPicked(m.key)}
-                      className={`rounded border px-3 py-2 text-left transition-colors disabled:opacity-40 ${
-                        active ? "border-amber bg-raise" : "border-line-strong hover:border-fg/50"
+                      aria-pressed={active}
+                      className={`min-w-[8.5rem] border px-3.5 py-3 text-left transition-colors disabled:opacity-40 ${
+                        active ? "border-fg bg-fg text-contrast" : "border-line hover:border-fg/50"
                       }`}
                     >
-                      <span className={`num block text-base ${active ? "text-amber" : ""}`}>${strikeLabel(m)}</span>
-                      <span className="num block text-[11px] text-muted">
+                      <span className="num block text-[17px] leading-none">${strikeLabel(m)}</span>
+                      <span className={`num mt-1.5 block text-[10px] ${active ? "text-contrast/70" : "text-muted"}`}>
                         {pct(yes)}
                         {suggested?.key === m.key ? " · suggested" : ""}
                       </span>
@@ -151,14 +156,14 @@ export default function HedgePage() {
               <Empty title="No open SOL strikes">{NO_MARKETS}.</Empty>
             ) : null}
             {candidates.length && Number.isFinite(liqN) && liqN > 0 && !suggested ? (
-              <p className="text-sm text-amber">
-                No open strike at or above {usd(liqN)}. A lower strike only pays if SOL settles below it, which is
-                past your liquidation price.
+              <p className="mt-4 border-l-2 border-line-strong pl-3 text-[13px] leading-relaxed text-muted">
+                No open strike at or above {usd(liqN)}. A lower strike only pays if SOL settles below it, which is past
+                your liquidation price.
               </p>
             ) : null}
           </section>
 
-          <div className="space-y-3 text-sm leading-relaxed text-muted">
+          <section className="space-y-3 border-t border-line pt-6 text-[13px] leading-relaxed text-muted">
             <Eyebrow>What you are buying</Eyebrow>
             <p>
               YES tokens of a daily pm-AMM market. Each pays 1 USDC if the settlement rule resolves YES, nothing
@@ -170,41 +175,43 @@ export default function HedgePage() {
               If SOL settles below the strike without touching your level, it pays anyway. This is a price market
               {IS_MAINNET ? ", not insurance." : " on devnet, not insurance."}
             </p>
-          </div>
+          </section>
         </div>
 
-        <Panel className="h-fit space-y-5 p-5 lg:sticky lg:top-20">
-          <div className="flex items-center justify-between">
+        <Sheet className="h-fit p-5 lg:sticky lg:top-24">
+          <div className="flex items-center justify-between gap-3">
             <Eyebrow>Your hedge</Eyebrow>
             {selected ? <QuoteAge ageMs={live.ageMs} stale={live.stale} /> : null}
           </div>
 
           {selected ? (
             <>
-              <div>
-                <p className="font-display text-2xl leading-tight">
-                  Pays <span className="num text-amber">{payoutRaw ? units(payoutRaw) : "—"}</span> USDC if SOL settles
-                  below <span className="num">${strikeLabel(selected)}</span>
+              <div className="mt-4">
+                <p className="font-display text-[22px] leading-tight tracking-tight">
+                  Pays <span className="num">{payoutRaw ? units(payoutRaw) : "—"}</span> USDC if SOL settles below{" "}
+                  <span className="num">${strikeLabel(selected)}</span>
                 </p>
-                <p className="num mt-1 text-xs text-muted">
+                <p className="num mt-2 text-[11px] text-muted">
                   trading closes in {now ? duration(selected.tradingEndTs - now) : "—"} · {utcStamp(selected.tradingEndTs)}
                 </p>
               </div>
 
-              <Field
-                label="Payout"
-                suffix="USDC"
-                disabled={busy}
-                value={payoutTouched ? payout : Number.isFinite(collN) ? String(collN) : ""}
-                onChange={(e) => {
-                  setPayoutTouched(true);
-                  setPayout(e.target.value);
-                }}
-                placeholder="500"
-                hint="Defaults to your collateral."
-              />
+              <div className="mt-5">
+                <Field
+                  label="Payout"
+                  suffix="USDC"
+                  disabled={busy}
+                  value={payoutTouched ? payout : Number.isFinite(collN) ? String(collN) : ""}
+                  onChange={(e) => {
+                    setPayoutTouched(true);
+                    setPayout(e.target.value);
+                  }}
+                  placeholder="500"
+                  hint="Defaults to your collateral."
+                />
+              </div>
 
-              <dl className="rounded border border-line bg-ink px-3 py-1">
+              <dl className="mt-5 border-y border-line py-1">
                 <Row label="Premium (you pay)" value={quote ? `${units(quote.amountIn)} USDC` : "—"} strong />
                 <Row label="Fee (2%, included)" value={quote ? `${units(quote.fee)} USDC` : "—"} />
                 <Row label="Average price" value={quote ? `${quote.avgPrice.toFixed(4)} / token` : "—"} />
@@ -214,12 +221,16 @@ export default function HedgePage() {
                 <Row label="Max loss" value={quote ? `${units(quote.amountIn)} USDC = premium` : "—"} />
               </dl>
               {pool && payoutRaw > 0 && !quote ? (
-                <p className="text-sm text-amber">The pool cannot fill this payout for less than the payout itself. Try a smaller amount.</p>
+                <p className="mt-4 text-[13px] leading-relaxed text-muted">
+                  The pool cannot fill this payout for less than the payout itself. Try a smaller amount.
+                </p>
               ) : null}
 
-              <RuleBox rule={ruleText(selected)} proofHref={`/proof/${selected.key}`} />
+              <div className="mt-5">
+                <RuleBox rule={ruleText(selected)} proofHref={`/proof/${selected.key}`} />
+              </div>
 
-              <Button className="w-full py-3" disabled={!quote || !tx.ready || live.stale || !canPay || busy} onClick={buy}>
+              <Button className="mt-5 w-full py-3" disabled={!quote || !tx.ready || live.stale || !canPay || busy} onClick={buy}>
                 {tx.state.kind === "pending"
                   ? "Sending…"
                   : tx.state.kind === "uncertain"
@@ -232,19 +243,21 @@ export default function HedgePage() {
                         ? "Refreshing quote…"
                         : `Buy hedge for ${quote ? units(quote.amountIn) : "—"} USDC`}
               </Button>
-              <TxNote state={tx.state} onRequote={() => void live.refresh()} onRecover={() => void tx.recover()} />
+              <div className="mt-3">
+                <TxNote state={tx.state} onRequote={() => void live.refresh()} onRecover={() => void tx.recover()} />
+              </div>
               {tx.state.kind === "done" ? (
-                <Link href="/portfolio" className="block text-sm text-amber underline underline-offset-4">
+                <Link href="/portfolio" className="mt-3 block text-[13px] underline underline-offset-4">
                   View in portfolio
                 </Link>
               ) : null}
             </>
           ) : (
-            <p className="text-sm text-muted">
+            <p className="mt-4 text-[13px] leading-relaxed text-muted">
               {candidates.length ? "Enter your liquidation price, or pick a strike." : NO_MARKETS + "."}
             </p>
           )}
-        </Panel>
+        </Sheet>
       </div>
     </div>
   );

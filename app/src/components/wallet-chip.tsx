@@ -58,7 +58,7 @@ export function WalletChip() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="flex items-center gap-2 rounded border border-line-strong px-2.5 py-1.5 text-xs hover:border-amber"
+        className="flex items-center gap-2 rounded-[var(--radius-control)] border border-line-strong px-2.5 py-1.5 text-xs transition-colors hover:border-fg"
       >
         <span className={`size-1.5 rounded-full ${dot}`} />
         {w.balances ? (
@@ -75,13 +75,13 @@ export function WalletChip() {
         <div
           role="dialog"
           aria-label="Wallet"
-          className="absolute right-0 top-full mt-2 w-[min(20rem,calc(100vw-2rem))] space-y-4 rounded-md border border-line-strong bg-panel p-4 shadow-2xl shadow-black/60"
+          className="sheet absolute right-0 top-full mt-2 w-[min(20rem,calc(100vw-2rem))] space-y-4 p-4"
         >
           <div className="space-y-1">
             <p className="eyebrow">{w.walletName ?? "Connected wallet"}</p>
             {addr ? (
               <div className="flex items-center justify-between gap-2">
-                <a href={solscanAccount(addr)} target="_blank" rel="noreferrer" className="num text-sm hover:text-amber">
+                <a href={solscanAccount(addr)} target="_blank" rel="noreferrer" className="num text-sm hover:text-fg">
                   {shortAddr(addr, 6)}
                 </a>
                 <button type="button" className="text-xs text-muted hover:text-fg" onClick={() => copy("addr", addr)}>
@@ -106,7 +106,7 @@ export function WalletChip() {
 
           {w.error ? <p className="text-xs text-bad">{w.error}</p> : null}
           {w.balances && w.balances.sol < 0.003 ? (
-            <p className="text-xs text-amber">Low on SOL for transaction fees.</p>
+            <p className="text-xs text-fg">Low on SOL for transaction fees.</p>
           ) : null}
 
           {!IS_MAINNET ? (

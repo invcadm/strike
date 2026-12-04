@@ -105,7 +105,7 @@ export function TradePanel({ m }: { m: MarketView }) {
         }
       />
 
-      <dl className="rounded border border-line bg-ink px-3 py-1">
+      <dl className="border-y border-line py-1">
         <div className="flex items-center justify-between border-b border-line py-2">
           <span className="eyebrow">Quote</span>
           <QuoteAge ageMs={live.ageMs} stale={live.stale} />
@@ -140,7 +140,7 @@ export function TradePanel({ m }: { m: MarketView }) {
               type="button"
               disabled={tx.busy}
               onClick={() => setSlip(s)}
-              className={`num rounded border px-2 py-1 text-xs disabled:opacity-40 ${slip === s ? "border-amber text-amber" : "border-line-strong text-muted hover:text-fg"}`}
+              className={`num border px-2 py-1 text-[11px] transition-colors disabled:opacity-40 ${slip === s ? "border-fg bg-fg text-contrast" : "border-line text-muted hover:border-fg/50 hover:text-fg"}`}
             >
               {(s * 100).toFixed(1)}%
             </button>

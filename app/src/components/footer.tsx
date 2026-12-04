@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { COLLATERAL_MINT, GITHUB_URL, IS_MAINNET, PM_AMM_PROGRAM_ID, STRIKE_PROGRAM_ID, solscanAccount } from "@/lib/config";
+import {
+  COLLATERAL_MINT,
+  GITHUB_URL,
+  IS_MAINNET,
+  PM_AMM_PROGRAM_ID,
+  STRIKE_PROGRAM_ID,
+  solscanAccount,
+} from "@/lib/config";
 import { Wordmark } from "./wordmark";
 
 const ids = [
@@ -27,7 +34,7 @@ function Col({ title, links }: { title: string; links: { href: string; label: st
   return (
     <div>
       <p className="eyebrow">{title}</p>
-      <ul className="mt-3 space-y-2 text-sm">
+      <ul className="mt-4 space-y-2.5 text-[13px]">
         {links.map((l) => (
           <li key={l.label}>
             <Link href={l.href} className="text-muted transition-colors hover:text-fg">
@@ -42,16 +49,16 @@ function Col({ title, links }: { title: string; links: { href: string; label: st
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-panel">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1.4fr]">
-          <div className="space-y-3">
+    <footer className="border-t border-line">
+      <div className="mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.5fr]">
+          <div className="space-y-4">
             <Wordmark />
-            <p className="max-w-xs text-sm leading-relaxed text-muted">
+            <p className="max-w-xs text-[13px] leading-relaxed text-muted">
               An open-source Pyth settlement engine for pm-AMM. A market pays a fixed amount if its rule resolves YES,
               and nothing otherwise. Not insurance.
             </p>
-            <p className="num text-[11px] uppercase tracking-[0.14em] text-dim">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-dim">
               {IS_MAINNET ? "Mainnet beta" : "Devnet · test USDC"}
             </p>
           </div>
@@ -59,29 +66,35 @@ export function Footer() {
           <Col title="Product" links={PRODUCT} />
           <Col title="Read" links={READ} />
 
-          <div className="space-y-3">
+          <div>
             <p className="eyebrow">Contracts</p>
-            <dl className="space-y-2 text-xs">
+            <dl className="mt-4 space-y-3">
               {ids.map((x) => (
-                <div key={x.id} className="grid gap-0.5">
-                  <dt className="text-dim">{x.label}</dt>
+                <div key={x.id}>
+                  <dt className="text-[11px] text-dim">{x.label}</dt>
                   <dd>
-                    <a href={solscanAccount(x.id)} className="num break-all text-muted hover:text-amber">
+                    <a
+                      href={solscanAccount(x.id)}
+                      className="num break-all text-[11px] leading-relaxed text-muted transition-colors hover:text-fg"
+                    >
                       {x.id}
                     </a>
                   </dd>
                 </div>
               ))}
             </dl>
-            <a href={GITHUB_URL} className="inline-block text-sm text-muted underline-offset-4 hover:text-fg hover:underline">
+            <a
+              href={GITHUB_URL}
+              className="mt-4 inline-block text-[13px] text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg"
+            >
               Source on GitHub
             </a>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-          <p className="num text-[11px] uppercase tracking-[0.14em] text-dim">© 2026 Strike · MIT</p>
-          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-dim">
+        <div className="mt-12 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-dim">© 2026 Strike · MIT</p>
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-dim">
             <span>Contracts can expire worthless. Not insurance.</span>
             <Link href="/risk" className="hover:text-fg">
               Risk

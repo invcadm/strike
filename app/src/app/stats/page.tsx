@@ -43,8 +43,8 @@ export default function StatsPage() {
   }, [wallet.connection, pmKey, pms]);
 
   return (
-    <div className="space-y-10">
-      <PageHead eyebrow={IS_MAINNET ? "Stats · mainnet" : "Stats · devnet, test USDC"} title="Settlement record">
+    <div className="space-y-14">
+      <PageHead eyebrow={IS_MAINNET ? "Stats · mainnet" : "Stats · devnet, test USDC"} title={<>Settlement record</>}>
         {IS_MAINNET ? "Computed in your browser from every StrikeMarket account on mainnet." : "Computed in your browser from every StrikeMarket account on devnet. Test money only."}
       </PageHead>
       {markets.error && !markets.data ? <ErrorNote>Could not load markets: {markets.error}</ErrorNote> : null}
@@ -52,9 +52,9 @@ export default function StatsPage() {
         <Skeleton className="h-40" />
       ) : (
         <>
-          <section className="space-y-4">
+          <section>
             <Eyebrow>Markets</Eyebrow>
-            <div className="grid grid-cols-2 gap-6 border-y border-line py-6 md:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-8 border-y border-line py-7 md:grid-cols-4">
               <Stat label="Created" value={all.length} sub={`${days} daily series`} />
               <Stat label="Open" value={count(["open"])} accent />
               <Stat label="Observing / settling" value={count(["observing", "awaiting"])} />
@@ -62,10 +62,14 @@ export default function StatsPage() {
             </div>
           </section>
 
-          <section className="space-y-4">
+          <section>
             <Eyebrow>Activity · on-chain</Eyebrow>
-            {activityError ? <ErrorNote>Could not read activity: {activityError}</ErrorNote> : null}
-            <div className="grid grid-cols-2 gap-6 border-y border-line py-6 md:grid-cols-4">
+            {activityError ? (
+              <div className="mt-4">
+                <ErrorNote>Could not read activity: {activityError}</ErrorNote>
+              </div>
+            ) : null}
+            <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-8 border-y border-line py-7 md:grid-cols-4">
               <Stat
                 label="Liquidity locked"
                 value={activity ? `${activity.liquidity.toLocaleString("en-US", { maximumFractionDigits: 2 })}` : "—"}
@@ -89,9 +93,9 @@ export default function StatsPage() {
             </div>
           </section>
 
-          <section className="space-y-4">
+          <section>
             <Eyebrow>Settlement quality</Eyebrow>
-            <div className="grid grid-cols-2 gap-6 border-y border-line py-6 md:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-8 border-y border-line py-7 md:grid-cols-4">
               <Stat label="By oracle median" value={oracle.length} />
               <Stat label="Fallback settled" value={settled.length - oracle.length} sub="admin, after the window failed" />
               <Stat label="Avg buckets filled" value={pct(avgFill, 0)} sub="oracle-settled markets" />
@@ -99,7 +103,7 @@ export default function StatsPage() {
             </div>
           </section>
 
-          <p className="max-w-2xl text-xs leading-relaxed text-muted">
+          <p className="max-w-2xl text-[11px] leading-relaxed text-muted">
             Liquidity is the keeper&apos;s house money, not external LPs. Volume and unique-wallet counts need an
             indexer over swap transactions (claims burn the winning tokens, so current holders undercount traders);
             the repository ships <span className="num">scripts/metrics.cjs</span> for the on-chain subset.

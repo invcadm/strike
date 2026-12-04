@@ -32,23 +32,25 @@ function PositionRow({ p }: { p: Position }) {
   const S = p.side.toUpperCase();
 
   return (
-    <li className="grid gap-4 py-5 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-center">
-      <div className="min-w-0 space-y-1.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={`num text-sm ${p.side === "yes" ? "text-amber" : "text-no"}`}>{S}</span>
-          <Link href={`/markets/${p.m.key}`} className="num text-sm hover:text-amber">
+    <li className="grid gap-5 border-t border-line py-6 sm:grid-cols-[1.3fr_0.8fr_0.8fr_auto] sm:items-center sm:gap-6">
+      <div className="min-w-0 space-y-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="num text-[11px] uppercase tracking-[0.14em] text-muted">{S}</span>
+          <Link href={`/markets/${p.m.key}`} className="num text-[15px] underline-offset-4 hover:underline">
             {p.m.asset} {p.m.strike.direction === 0 ? "<" : ">"} ${strikeLabel(p.m)}
           </Link>
           <PhaseBadge phase={phase} />
         </div>
-        <p className="num truncate text-[11px] text-dim">{p.m.name}</p>
+        <p className="num truncate text-[10px] text-dim">{p.m.name}</p>
       </div>
+
       <Stat label="Tokens" value={units(p.amount)} sub={`pays ${units(p.amount)} USDC if ${S}`} />
       <Stat
         label={resolved ? "Claimable" : "Value now"}
         value={value != null ? `${units(value)}` : "—"}
         sub={resolved ? (won ? "winning side" : "losing side") : tradable ? <QuoteAge ageMs={live.ageMs} stale={live.stale} /> : "trading closed"}
       />
+
       <div className="flex flex-col items-stretch gap-2 sm:items-end">
         {resolved ? (
           won ? (
@@ -56,7 +58,7 @@ function PositionRow({ p }: { p: Position }) {
               Claim {units(p.amount)} USDC
             </Button>
           ) : (
-            <span className="text-xs text-muted">Nothing to claim</span>
+            <span className="text-[11px] text-muted">Nothing to claim</span>
           )
         ) : tradable ? (
           <Button
@@ -71,7 +73,7 @@ function PositionRow({ p }: { p: Position }) {
             Sell for {sell ? units(sell.output) : "—"}
           </Button>
         ) : (
-          <Link href={`/proof/${p.m.key}`} className="text-xs text-muted underline underline-offset-4 hover:text-amber">
+          <Link href={`/proof/${p.m.key}`} className="text-[11px] text-muted underline underline-offset-4 hover:text-fg">
             Awaiting settlement · proof
           </Link>
         )}
@@ -102,12 +104,12 @@ export default function PortfolioPage() {
   const loading = (markets.loading && !markets.data) || (wallet.tokens.loading && !tokens);
 
   return (
-    <div className="space-y-12">
-      <PageHead eyebrow="Portfolio" title="Your positions">
+    <div className="space-y-14">
+      <PageHead eyebrow="Portfolio" title={<>Your positions</>}>
         Tokens held by the connected wallet. Winning tokens redeem for 1 USDC each after settlement.
       </PageHead>
 
-      <div className="grid grid-cols-2 gap-6 border-y border-line py-5 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-y border-line py-6 sm:grid-cols-4">
         <Stat label="Wallet" value={addr ? shortAddr(addr) : "—"} sub={addr ? <ExtLink href={solscanAccount(addr)}>Solscan</ExtLink> : wallet.status} />
         <Stat label="USDC" value={wallet.balances ? wallet.balances.usdc.toFixed(2) : "—"} accent />
         <Stat label="SOL (fees)" value={wallet.balances ? wallet.balances.sol.toFixed(4) : "—"} />
@@ -117,23 +119,25 @@ export default function PortfolioPage() {
       {wallet.error ? <ErrorNote>Wallet: {wallet.error}</ErrorNote> : null}
       {markets.error && !markets.data ? <ErrorNote>Could not load markets: {markets.error}</ErrorNote> : null}
 
-      <section className="space-y-2">
+      <section>
         <Eyebrow>Strike positions</Eyebrow>
         {loading ? (
-          <Skeleton className="h-28" />
+          <Skeleton className="mt-4 h-28" />
         ) : positions.length ? (
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="mt-4 border-b border-line">
             {positions.map((p) => (
               <PositionRow key={`${p.m.key}:${p.side}`} p={p} />
             ))}
           </ul>
         ) : (
-          <Empty title="No positions yet">
-            Buy a hedge or trade a market and it shows up here.{" "}
-            <Link href="/hedge" className="text-amber underline underline-offset-4">
-              Hedge my position
-            </Link>
-          </Empty>
+          <div className="mt-4">
+            <Empty title="No positions yet">
+              Buy a hedge or trade a market and it shows up here.{" "}
+              <Link href="/hedge" className="underline underline-offset-4">
+                Hedge my position
+              </Link>
+            </Empty>
+          </div>
         )}
       </section>
     </div>

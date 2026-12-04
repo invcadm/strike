@@ -71,32 +71,39 @@ export function ProofView({ id }: { id: string }) {
   const medianIdx = median != null ? s.prices.findIndex((p, i) => i < s.bucketCount && isFilled(s.filledMask, i) && p === median) : -1;
   const cmp = s.direction === 0 ? "<" : ">";
 
+  const bucketState = (b: number, end: number) => {
+    const on = isFilled(s.filledMask, b);
+    if (on) return "filled" as const;
+    if (settled || now >= end) return "empty" as const;
+    return now >= bucketRange(s.obsStartTs, s.bucketSecs, b)[0] ? ("collecting" as const) : ("upcoming" as const);
+  };
+
   return (
-    <div className="space-y-10">
-      <header className="space-y-4">
+    <div className="space-y-12">
+      <header className="space-y-5">
         <div className="flex flex-wrap items-center gap-3">
           <Eyebrow>Proof of settlement</Eyebrow>
           <PhaseBadge phase={phase} />
         </div>
-        <h1 className="font-display text-4xl leading-tight sm:text-5xl">
-          {m.asset} {s.direction === 0 ? "below" : "above"} <span className="num text-amber">${strikeLabel(m)}</span>
+        <h1 className="display text-[clamp(2rem,6vw,3.4rem)]">
+          {m.asset} {s.direction === 0 ? "below" : "above"} <span className="num">${strikeLabel(m)}</span>
         </h1>
-        <p className="num text-sm text-muted">{m.name}</p>
+        <p className="num text-[11px] text-muted">{m.name}</p>
       </header>
 
       {s.status === STATUS_FALLBACK_SETTLED ? (
-        <div className="rounded-md border border-bad/50 bg-bad/5 p-4 text-sm leading-relaxed">
+        <div className="border-l-2 border-bad bg-bad/5 px-4 py-3 text-[13px] leading-relaxed">
           <p className="eyebrow text-bad">Fallback settled</p>
           <p className="mt-2 text-fg">
             Only {filled} of {s.bucketCount} buckets were filled (minimum {s.minFilled}), so the oracle median could not
             settle this market. After the {duration(s.fallbackDelaySecs)} fallback delay the admin set the outcome to{" "}
-            <span className="num text-amber">{side(s.winningSide)}</span> at {utcStamp(s.settledAt)}. This result did
-            not come from the Pyth median.
+            <span className="num">{side(s.winningSide)}</span> at {utcStamp(s.settledAt)}. This result did not come from
+            the Pyth median.
           </p>
         </div>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-6 border-y border-line py-5 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-y border-line py-6 md:grid-cols-5">
         <Stat label="Window" value={`${hhmmss(s.obsStartTs).slice(0, 5)}–${hhmmss(m.windowEndTs).slice(0, 5)}`} sub={`UTC · ${utcStamp(s.obsStartTs).slice(0, 10)}`} />
         <Stat
           label="Filled buckets"
@@ -119,10 +126,10 @@ export function ProofView({ id }: { id: string }) {
         />
       </div>
 
-      <section className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-2 text-sm">
+      <section className="grid gap-10 md:grid-cols-2">
+        <div>
           <Eyebrow>Checks</Eyebrow>
-          <ul className="space-y-1.5 text-muted">
+          <ul className="mt-4 space-y-2.5 text-[13px] leading-relaxed text-muted">
             <li>
               pm-AMM market:{" "}
               <span className="text-fg">
@@ -142,16 +149,16 @@ export function ProofView({ id }: { id: string }) {
               </li>
             ) : null}
             {!settled && filled < s.minFilled && now >= m.windowEndTs ? (
-              <li className="text-amber">
+              <li className="text-fg">
                 Below the minimum: if it stays that way, an admin fallback becomes possible at {utcStamp(fallbackAt)}.
               </li>
             ) : null}
             <li>Max Pyth confidence: {(s.maxConfBps / 100).toFixed(2)}% of price</li>
           </ul>
         </div>
-        <div className="space-y-2 text-sm">
+        <div>
           <Eyebrow>Accounts</Eyebrow>
-          <ul className="space-y-1.5 text-muted">
+          <ul className="mt-4 space-y-2.5 text-[13px] text-muted">
             <li>
               <ExtLink href={solscanAccount(m.strikeAddress)}>StrikeMarket</ExtLink>
             </li>
@@ -160,10 +167,10 @@ export function ProofView({ id }: { id: string }) {
             </li>
             <li>
               <ExtLink href={solscanAccount(pythFeedAccount(s.feedId, 0, PUSH_ORACLE))}>Pyth {m.asset} feed</ExtLink>{" "}
-              <span className="num text-[11px] text-dim">0x{s.feedId.slice(0, 10)}…</span>
+              <span className="num text-[10px] text-dim">0x{s.feedId.slice(0, 10)}…</span>
             </li>
             <li>
-              <Link href={`/markets/${m.key}`} className="underline decoration-line-strong underline-offset-4 hover:text-amber">
+              <Link href={`/markets/${m.key}`} className="underline decoration-line-strong underline-offset-4 hover:text-fg">
                 Market page
               </Link>
             </li>
@@ -173,42 +180,35 @@ export function ProofView({ id }: { id: string }) {
 
       <RuleBox rule={ruleText(m)} />
 
-      <section className="space-y-3">
+      <section>
         <Eyebrow>Buckets · earliest Pyth update in each</Eyebrow>
-        <div className="overflow-x-auto rounded-md border border-line">
-          <table className="w-full min-w-[520px] text-sm">
+
+        <div className="mt-4 hidden overflow-x-auto md:block">
+          <table className="table min-w-[560px]">
             <thead>
-              <tr className="border-b border-line text-left">
+              <tr>
                 {["#", "Bucket (UTC)", "Price", "Published", "State"].map((h) => (
-                  <th key={h} className="eyebrow px-3 py-2 font-normal">
-                    {h}
-                  </th>
+                  <th key={h}>{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody>
               {Array.from({ length: s.bucketCount }, (_, b) => {
                 const [start, end] = bucketRange(s.obsStartTs, s.bucketSecs, b);
                 const on = isFilled(s.filledMask, b);
-                const state = on
-                  ? "filled"
-                  : settled || now >= end
-                    ? "empty"
-                    : now >= start
-                      ? "collecting"
-                      : "upcoming";
+                const state = bucketState(b, end);
                 const isMedian = b === medianIdx;
                 return (
-                  <tr key={b} className={isMedian ? "bg-amber/5" : ""}>
-                    <td className="num px-3 py-2 text-muted">{String(b).padStart(2, "0")}</td>
-                    <td className="num px-3 py-2">
+                  <tr key={b} className={isMedian ? "bg-raise" : ""}>
+                    <td className="num text-muted">{String(b).padStart(2, "0")}</td>
+                    <td className="num">
                       {hhmmss(start)}–{hhmmss(end)}
                     </td>
-                    <td className={`num px-3 py-2 ${on ? (isMedian ? "text-amber" : "") : "text-dim"}`}>
+                    <td className={`num ${on ? "" : "text-dim"}`}>
                       {on ? fmt(s.prices[b]) : "—"}
-                      {isMedian ? <span className="eyebrow ml-2 text-amber">median</span> : null}
+                      {isMedian ? <span className="eyebrow ml-2">median</span> : null}
                     </td>
-                    <td className="num px-3 py-2 text-muted">
+                    <td className="num text-muted">
                       {on ? (
                         <>
                           {hhmmss(s.publishTimes[b])} <span className="text-dim">+{s.publishTimes[b] - start}s</span>
@@ -217,7 +217,7 @@ export function ProofView({ id }: { id: string }) {
                         "—"
                       )}
                     </td>
-                    <td className="px-3 py-2">
+                    <td>
                       <Badge tone={state === "filled" ? "good" : state === "collecting" ? "amber" : state === "empty" ? "bad" : "muted"}>
                         {state}
                       </Badge>
@@ -228,7 +228,36 @@ export function ProofView({ id }: { id: string }) {
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-muted">
+
+        <ul className="mt-4 border-b border-line md:hidden">
+          {Array.from({ length: s.bucketCount }, (_, b) => {
+            const [start, end] = bucketRange(s.obsStartTs, s.bucketSecs, b);
+            const on = isFilled(s.filledMask, b);
+            const state = bucketState(b, end);
+            const isMedian = b === medianIdx;
+            return (
+              <li key={b} className="flex items-center justify-between gap-3 border-t border-line py-3">
+                <div className="min-w-0">
+                  <p className="num text-[12px]">
+                    {hhmmss(start)}–{hhmmss(end)}
+                  </p>
+                  <p className="num mt-0.5 text-[10px] text-dim">
+                    {on ? `+${s.publishTimes[b] - start}s` : `bucket ${String(b).padStart(2, "0")}`}
+                  </p>
+                </div>
+                <p className={`num text-[13px] ${on ? "" : "text-dim"}`}>{on ? fmt(s.prices[b]) : "—"}</p>
+                <div className="flex shrink-0 items-center gap-2">
+                  {isMedian ? <span className="eyebrow">med</span> : null}
+                  <Badge tone={state === "filled" ? "good" : state === "collecting" ? "amber" : state === "empty" ? "bad" : "muted"}>
+                    {state}
+                  </Badge>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        <p className="mt-4 text-[11px] leading-relaxed text-muted">
           A bucket keeps the update with the earliest publish time inside it. The lower median of filled buckets is
           compared to the strike; ties settle NO.
         </p>

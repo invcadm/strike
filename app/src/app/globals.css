@@ -1,64 +1,84 @@
 @import "tailwindcss";
 
 /*
- * Two themes, one monochrome triad: charcoal, white, black.
- * Light: white page, charcoal type, black accent.
- * Dark:  charcoal page, black panels, white type/accent.
+ * Strike design system — paper, ink, one hairline.
+ *
+ * Light: white paper, near-black ink, black accent.
+ * Dark:  near-black paper, white ink, white accent.
+ *
+ * There is one accent (ink itself). State is the only place colour is
+ * allowed: green for a resolved YES, red for a failure, slate for NO.
+ * Depth comes from perspective and layered shadow, never from glow.
  */
 :root {
   --bg: #ffffff;
-  --panel: #f6f6f7;
-  --raise: #ececee;
-  --line: #e2e2e4;
-  --line-strong: #c9c9cd;
-  --fg: #1c1c1e;
-  --muted: #5f5f63;
-  --dim: #9a9a9e;
-  --accent: #000000;
-  --accent-strong: #1c1c1e;
+  --panel: #f7f7f8;
+  --raise: #eeeef0;
+  --line: #e3e3e6;
+  --line-soft: #ededf0;
+  --line-strong: #c7c7cd;
+  --fg: #0a0a0b;
+  --muted: #5d5d66;
+  --dim: #96969f;
+  --accent: #0a0a0b;
+  --accent-contrast: #ffffff;
   --no: #4a5a74;
-  --bad: #b3261e;
-  --good: #1f7a3d;
+  --bad: #c02a20;
+  --good: #0f7a4a;
   --blue: #2459a8;
+
+  --shadow-raise: 0 1px 2px rgb(10 10 11 / 0.05), 0 14px 34px -18px rgb(10 10 11 / 0.22);
+  --shadow-plate: 0 1px 1px rgb(10 10 11 / 0.04), 0 26px 60px -28px rgb(10 10 11 / 0.32);
+  --shadow-lift: 0 1px 0 rgb(10 10 11 / 0.14), 0 4px 0 var(--line-strong);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: light;
 }
 
-/* No explicit choice: follow the OS. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --bg: #161617;
-    --panel: #0a0a0a;
-    --raise: #1f1f21;
-    --line: #2a2a2c;
-    --line-strong: #3a3a3d;
-    --fg: #ffffff;
-    --muted: #a1a1a6;
-    --dim: #6e6e73;
-    --accent: #ffffff;
-    --accent-strong: #d4d4d8;
+    --bg: #0b0b0c;
+    --panel: #121214;
+    --raise: #1a1a1d;
+    --line: #26262b;
+    --line-soft: #1d1d20;
+    --line-strong: #3a3a41;
+    --fg: #f5f5f6;
+    --muted: #a0a0aa;
+    --dim: #6b6b75;
+    --accent: #f5f5f6;
+    --accent-contrast: #0b0b0c;
     --no: #a9b4c4;
     --bad: #ff6b6b;
-    --good: #6fd08c;
+    --good: #58c98c;
     --blue: #8ab4ff;
+
+    --shadow-raise: 0 1px 0 rgb(255 255 255 / 0.04), 0 18px 40px -22px rgb(0 0 0 / 0.9);
+    --shadow-plate: 0 1px 0 rgb(255 255 255 / 0.05), 0 30px 70px -30px rgb(0 0 0 / 0.95);
+    --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.16), 0 4px 0 var(--line-strong);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #161617;
-  --panel: #0a0a0a;
-  --raise: #1f1f21;
-  --line: #2a2a2c;
-  --line-strong: #3a3a3d;
-  --fg: #ffffff;
-  --muted: #a1a1a6;
-  --dim: #6e6e73;
-  --accent: #ffffff;
-  --accent-strong: #d4d4d8;
+  --bg: #0b0b0c;
+  --panel: #121214;
+  --raise: #1a1a1d;
+  --line: #26262b;
+  --line-soft: #1d1d20;
+  --line-strong: #3a3a41;
+  --fg: #f5f5f6;
+  --muted: #a0a0aa;
+  --dim: #6b6b75;
+  --accent: #f5f5f6;
+  --accent-contrast: #0b0b0c;
   --no: #a9b4c4;
   --bad: #ff6b6b;
-  --good: #6fd08c;
+  --good: #58c98c;
   --blue: #8ab4ff;
+
+  --shadow-raise: 0 1px 0 rgb(255 255 255 / 0.04), 0 18px 40px -22px rgb(0 0 0 / 0.9);
+  --shadow-plate: 0 1px 0 rgb(255 255 255 / 0.05), 0 30px 70px -30px rgb(0 0 0 / 0.95);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.16), 0 4px 0 var(--line-strong);
   color-scheme: dark;
 }
 
@@ -67,12 +87,14 @@
   --color-panel: var(--panel);
   --color-raise: var(--raise);
   --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
   --color-line-strong: var(--line-strong);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-dim: var(--dim);
   --color-amber: var(--accent);
-  --color-amber-dim: var(--accent-strong);
+  --color-amber-dim: var(--accent);
+  --color-contrast: var(--accent-contrast);
   --color-no: var(--no);
   --color-bad: var(--bad);
   --color-good: var(--good);
@@ -81,29 +103,40 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
   --font-display: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
+  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+
+  --radius-sheet: 14px;
+  --radius-control: 9px;
 }
 
 @layer base {
   html {
     background: var(--bg);
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
     font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
   ::selection {
     background: var(--accent);
-    color: var(--bg);
+    color: var(--accent-contrast);
   }
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button {
@@ -114,10 +147,17 @@
     -moz-appearance: textfield;
   }
   :focus-visible {
-    outline: 1px solid var(--accent);
-    outline-offset: 2px;
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
+
+/* ── type ─────────────────────────────────────────────────────────────── */
 
 @utility num {
   font-family: var(--font-mono);
@@ -127,34 +167,152 @@
 
 @utility display {
   font-family: var(--font-display);
-  letter-spacing: -0.035em;
-  line-height: 0.98;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+}
+
+@utility serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
 }
 
 @utility eyebrow {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
-/* subtle engineering grid, used behind hero/sections */
-@utility pixel {
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--line) 65%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--line) 65%, transparent) 1px, transparent 1px);
-  background-size: 24px 24px;
+/* ── surfaces ─────────────────────────────────────────────────────────── */
+
+/* The only raised surface in the system. Used for the trade panel and plates. */
+@utility sheet {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-raise);
 }
 
-@utility ruled {
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--line) 55%, transparent) 1px, transparent 1px);
-  background-size: 64px 100%;
+/* Hairline section rule: a printed ledger line, not a divider box. */
+@utility rule {
+  border-top: 1px solid var(--line);
 }
 
-/* Dense data table (Roster's `.table`): mono heads, hairline rows. */
+@utility grid-floor {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--line) 80%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--line) 80%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(120% 90% at 50% 0%, #000 25%, transparent 78%);
+}
+
+/* ── 3D ───────────────────────────────────────────────────────────────── */
+
+.stage {
+  position: relative;
+  perspective: 1400px;
+  perspective-origin: 62% 42%;
+}
+
+.deck {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(9deg) rotateY(-17deg) rotateZ(2deg);
+}
+
+.plate {
+  position: absolute;
+  transform: translate3d(var(--tx, 0), var(--ty, 0), var(--tz, 0)) rotate(var(--rot, 0deg));
+  transform-style: preserve-3d;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-plate);
+  animation: plate-drift 11s var(--ease-out) infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform;
+}
+
+@keyframes plate-drift {
+  0%,
+  100% {
+    transform: translate3d(var(--tx, 0), var(--ty, 0), var(--tz, 0)) rotate(var(--rot, 0deg));
+  }
+  50% {
+    transform: translate3d(var(--tx, 0), calc(var(--ty, 0) - 9px), var(--tz, 0)) rotate(var(--rot, 0deg));
+  }
+}
+
+/* Contact shadow under the deck. */
+.deck::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -14%;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(10 10 11 / 0.16), transparent);
+  transform: translateZ(-90px);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .deck::after {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .deck::after {
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+  }
+}
+
+/* The thread that links the plates, drawn like a plotted line. */
+.thread {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: thread-draw 2.2s var(--ease-out) 0.35s forwards;
+}
+
+@keyframes thread-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── controls ─────────────────────────────────────────────────────────── */
+
+/* Extruded action: 3D by shadow, presses into the page on click. */
+.lift {
+  box-shadow: var(--shadow-lift);
+  transition:
+    transform 0.12s var(--ease-out),
+    box-shadow 0.12s var(--ease-out),
+    filter 0.12s var(--ease-out);
+}
+.lift:hover {
+  transform: translateY(-1px);
+}
+.lift:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--line-strong);
+}
+.lift:disabled {
+  box-shadow: none;
+}
+
+/* ── data ─────────────────────────────────────────────────────────────── */
+
+/* Dense ledger table: mono heads, hairline rows, no zebra. */
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -164,188 +322,75 @@
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
   text-align: left;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-strong);
   white-space: nowrap;
 }
 .table td {
-  padding: 10px;
+  padding: 12px;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
 .table tbody tr:last-child td {
   border-bottom: 0;
 }
-.table tbody tr:hover {
-  background: var(--raise);
-}
 .table .num,
 .table th.num {
   text-align: right;
 }
 
-/* Badge chips */
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   border: 1px solid var(--line-strong);
   border-radius: 3px;
   padding: 1px 6px;
   font-family: var(--font-mono);
   font-size: 10px;
   line-height: 16px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   white-space: nowrap;
+  color: var(--muted);
 }
 .chip.green {
   color: var(--good);
-  border-color: color-mix(in oklab, var(--good) 45%, transparent);
+  border-color: color-mix(in oklab, var(--good) 40%, transparent);
 }
 .chip.blue {
   color: var(--blue);
-  border-color: color-mix(in oklab, var(--blue) 45%, transparent);
+  border-color: color-mix(in oklab, var(--blue) 40%, transparent);
 }
 .chip.amber {
-  color: var(--accent);
-  border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+  color: var(--fg);
+  border-color: var(--fg);
 }
 .chip.red {
   color: var(--bad);
-  border-color: color-mix(in oklab, var(--bad) 45%, transparent);
+  border-color: color-mix(in oklab, var(--bad) 40%, transparent);
 }
 
-/* Roll-over button text, from the reference site. */
-.roll {
+/* Progress hairline — no rounded pill, just a measured bar. */
+.meter {
   position: relative;
-  display: inline-flex;
+  height: 2px;
+  background: var(--line);
   overflow: hidden;
 }
-.roll > span {
-  transition: transform 0.25s ease;
-}
-.roll > span:last-child {
-  position: absolute;
-  inset: 0;
-  transform: translateY(110%);
-}
-.roll:hover > span:first-child {
-  transform: translateY(-110%);
-}
-.roll:hover > span:last-child {
-  transform: translateY(0);
+.meter > span {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+  transition: width 0.4s var(--ease-out);
 }
 
-/* 3D pointer tilt */
-.tilt {
-  position: relative;
-  transform-style: preserve-3d;
-  transition: transform 0.18s ease-out;
-  will-change: transform;
-}
-.tilt-glare {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  transition: background 0.15s ease-out;
-}
-
-/* Extruded primary action; presses into the page on click. */
-.depth {
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--fg) 14%, transparent),
-    0 4px 0 var(--line-strong),
-    0 12px 24px color-mix(in oklab, #000 28%, transparent);
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
-}
-.depth:hover {
-  transform: translateY(-1px);
-}
-.depth:active {
-  transform: translateY(3px);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--fg) 10%, transparent),
-    0 1px 0 var(--line-strong),
-    0 6px 12px color-mix(in oklab, #000 22%, transparent);
-}
-
-/* Isometric stack */
-.iso-stage {
-  perspective: 1100px;
-  display: grid;
-  place-items: center;
-  min-height: 340px;
-}
-.iso-stack {
-  position: relative;
-  width: 230px;
-  height: 150px;
-  transform-style: preserve-3d;
-  transform: rotateX(62deg) rotateZ(-42deg);
-  animation: iso-breathe 7s ease-in-out infinite;
-}
-.iso-plate {
-  position: absolute;
-  inset: 0;
-  border: 1px solid color-mix(in oklab, var(--line-strong) 65%, var(--fg));
-  border-radius: 4px;
-  background:
-    linear-gradient(135deg, color-mix(in oklab, var(--fg) 7%, transparent), transparent 55%),
-    color-mix(in oklab, var(--panel) 80%, var(--fg));
-  box-shadow: 0 18px 36px color-mix(in oklab, #000 34%, transparent);
-}
-.iso-plate-top {
-  border-color: color-mix(in oklab, var(--accent) 55%, var(--line-strong));
-  background:
-    linear-gradient(135deg, color-mix(in oklab, var(--accent) 12%, transparent), transparent 60%),
-    color-mix(in oklab, var(--panel) 88%, var(--fg));
-}
-.iso-core {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 8px;
-  height: 8px;
-  margin: -4px;
-  border-radius: 999px;
-  background: var(--accent);
-  box-shadow: 0 0 26px 8px color-mix(in oklab, var(--accent) 30%, transparent);
-  transform: translateZ(120px);
-}
-@keyframes iso-breathe {
-  0%,
-  100% {
-    transform: rotateX(62deg) rotateZ(-42deg) translateZ(0);
-  }
-  50% {
-    transform: rotateX(62deg) rotateZ(-42deg) translateZ(14px);
-  }
-}
-
-@media (hover: none), (prefers-reduced-motion: reduce) {
-  .tilt {
-    transform: none !important;
-    transition: none;
-  }
-  .tilt-glare {
-    display: none;
-  }
-  .iso-stack {
-    animation: none;
-  }
-  .depth {
-    transition: none;
-  }
-  .depth:hover,
-  .depth:active {
-    transform: none;
-  }
+.live-dot {
+  animation: pulse-dot 2.4s ease-in-out infinite;
 }
 
 @keyframes pulse-dot {
@@ -354,20 +399,41 @@
     opacity: 1;
   }
   50% {
-    opacity: 0.25;
+    opacity: 0.3;
   }
-}
-.live-dot {
-  animation: pulse-dot 2.4s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .live-dot,
-  .roll > span {
+/* Horizontal snap rail for mobile market pickers. */
+.rail {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.rail > * {
+  scroll-snap-align: start;
+  flex: 0 0 auto;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .plate,
+  .thread {
     animation: none;
-    transition: none;
   }
-  html {
-    scroll-behavior: auto;
+  .thread {
+    stroke-dashoffset: 0;
+  }
+  .lift:hover,
+  .lift:active {
+    transform: none;
+  }
+  .live-dot {
+    animation: none;
   }
 }

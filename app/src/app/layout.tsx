@@ -8,6 +8,7 @@ import "@fontsource/space-grotesk/latin-500.css";
 import "@fontsource/space-grotesk/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
 import "@solana/wallet-adapter-react-ui/styles.css";
 import { Footer } from "@/components/footer";
 import { LaunchBanner } from "@/components/launch-banner";
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#161617" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -61,7 +62,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Providers>
           <LaunchBanner />
           <Nav />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-10 sm:px-6 sm:pt-14">{children}</main>
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-10 sm:px-6 sm:pt-16">{children}</main>
           <Footer />
         </Providers>
       </body>
