@@ -48,6 +48,11 @@ describe("keeper env limits", () => {
     expect(() => loadEnv([], base({ STRIKE_BUCKET_COUNT: "61" }))).toThrow(/STRIKE_BUCKET_COUNT/);
   });
 
+  it("allows creation to be disabled for a demo keeper", () => {
+    expect(loadEnv([], base({ STRIKE_CREATE_ENABLED: "0" })).createEnabled).toBe(false);
+    expect(loadEnv([], base()).createEnabled).toBe(true);
+  });
+
   it("rejects a non-numeric limit", () => {
     expect(() => loadEnv([], base({ STRIKE_SEED_USDC: "lots" }))).toThrow(/must be a number/);
   });

@@ -198,7 +198,7 @@ export function loadEnv(argv = process.argv.slice(2), env = process.env): Keeper
     settleEveryMs: 30_000,
     monitorEveryMs: 60_000,
     createEveryMs: series === "fast" ? 60_000 : 300_000,
-    createEnabled: !flag("no-create"),
+    createEnabled: env.STRIKE_CREATE_ENABLED !== "0" && !flag("no-create"),
     idlPath: resolveIdl(root, env),
     hermesUrl,
     hermesApiKey,

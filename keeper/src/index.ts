@@ -4,8 +4,8 @@ import { backfillObservations, probeBackfill } from "./backfill";
 import { Chain } from "./chain";
 import { e2e } from "./e2e";
 import { assertInitKeySeparation, loadEnv } from "./env";
-import { createSeries, monitor, observe, settle } from "./jobs";
-import { assertLedgerWritable } from "./ledger";
+import { createSeries, monitor, observe, seedIfEmpty, settle } from "./jobs";
+import { assertPendingSeedLedgerWritable, assertSpendLedgerWritable } from "./ledger";
 import { log } from "./log";
 
 const USAGE = `strike keeper
@@ -16,6 +16,7 @@ commands:
   init      create the Strike Config once; installs STRIKE_CONFIG_ADMIN atomically
   run       (default) loop all jobs: create, observe (10s), settle (30s), monitor (60s)
   create    create the next series once
+  seed      seed one empty pm-AMM market: seed <PM_MARKET_PUBKEY>
   observe   record observations once
   settle    settle eligible markets once
   status    print balances and markets
@@ -76,8 +77,8 @@ async function main() {
   );
   if (cmd !== "status" && cmd !== "e2e") {
     await chain.assertCluster();
-    assertLedgerWritable(env.pendingSeedPath);
-    assertLedgerWritable(env.spendLedgerPath);
+    assertPendingSeedLedgerWritable(env.pendingSeedPath);
+    assertSpendLedgerWritable(env.spendLedgerPath);
   }
 
   switch (cmd) {
@@ -114,6 +115,16 @@ async function main() {
       return e2e(chain);
     case "create":
       return createSeries(chain);
+    case "seed": {
+      const pm = argv[1] && !argv[1].startsWith("--") ? argv[1] : undefined;
+      if (!pm) {
+        log.error("usage: node keeper/dist/index.js seed <PM_MARKET_PUBKEY>");
+        process.exitCode = 1;
+        return;
+      }
+      await seedIfEmpty(chain, new PublicKey(pm), `manual-${pm.slice(0, 6)}`);
+      return;
+    }
     case "observe":
       log.info(`planned ${await observe(chain)} observations`);
       return;

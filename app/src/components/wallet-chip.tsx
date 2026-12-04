@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
-import { solscanAccount } from "@/lib/config";
+import { IS_MAINNET, solscanAccount } from "@/lib/config";
 import { shortAddr } from "@/lib/format";
 import { useWallet } from "./providers";
 import { Button } from "./ui";
@@ -11,6 +11,8 @@ export function WalletChip() {
   const { setVisible } = useWalletModal();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+  const [faucet, setFaucet] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [faucetMsg, setFaucetMsg] = useState("");
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -105,6 +107,42 @@ export function WalletChip() {
           {w.error ? <p className="text-xs text-bad">{w.error}</p> : null}
           {w.balances && w.balances.sol < 0.003 ? (
             <p className="text-xs text-amber">Low on SOL for transaction fees.</p>
+          ) : null}
+
+          {!IS_MAINNET ? (
+            <div className="space-y-1.5 border-t border-line pt-3">
+              <Button
+                variant="ghost"
+                className="w-full px-2 py-1.5 text-xs"
+                disabled={faucet === "loading" || !addr}
+                onClick={async () => {
+                  setFaucet("loading");
+                  setFaucetMsg("");
+                  try {
+                    const res = await fetch("/api/devnet-faucet", {
+                      method: "POST",
+                      headers: { "content-type": "application/json" },
+                      body: JSON.stringify({ wallet: addr }),
+                    });
+                    const data = (await res.json()) as { ok?: boolean; amount?: number; error?: string };
+                    if (!res.ok || !data.ok) throw new Error(data.error ?? "faucet failed");
+                    setFaucet("done");
+                    setFaucetMsg(`${data.amount ?? 1000} test mUSDC sent.`);
+                    await w.refresh();
+                  } catch (e) {
+                    setFaucet("error");
+                    setFaucetMsg((e as Error).message.slice(0, 120));
+                  }
+                }}
+              >
+                {faucet === "loading" ? "Sending…" : "Get 1,000 test USDC"}
+              </Button>
+              {faucetMsg ? (
+                <p className={`text-xs ${faucet === "error" ? "text-bad" : "text-good"}`}>{faucetMsg}</p>
+              ) : (
+                <p className="text-[11px] text-dim">Devnet only. Test money has no value.</p>
+              )}
+            </div>
           ) : null}
 
           <div className="border-t border-line pt-3">

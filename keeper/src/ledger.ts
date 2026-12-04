@@ -36,9 +36,12 @@ function writeJson(file: string, value: unknown): void {
 }
 
 /** Fail at startup, not at first deposit, when the persistent volume is missing/read-only. */
-export function assertLedgerWritable(file: string): void {
-  const value = fs.existsSync(file) ? readJson<unknown>(file, {}) : {};
-  writeJson(file, value);
+export function assertPendingSeedLedgerWritable(file: string): void {
+  writeJson(file, readPendingSeeds(file));
+}
+
+export function assertSpendLedgerWritable(file: string): void {
+  writeJson(file, readSpend(file));
 }
 
 export function readPendingSeeds(file: string): Record<string, PendingSeed> {
@@ -74,7 +77,10 @@ export function clearPendingSeed(file: string, market: string): void {
 
 function readSpend(file: string): SpendLedger {
   const raw = readJson<SpendLedger>(file, { days: {} });
-  if (!raw || typeof raw !== "object" || !raw.days || typeof raw.days !== "object" || Array.isArray(raw.days)) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error(`invalid spend ledger ${file}`);
+  // Migrate the empty object written by the first startup guard.
+  if (Object.keys(raw).length === 0) return { days: {} };
+  if (!raw.days || typeof raw.days !== "object" || Array.isArray(raw.days)) {
     throw new Error(`invalid spend ledger ${file}`);
   }
   return raw;

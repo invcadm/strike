@@ -78,7 +78,7 @@ Verified against a production build (`next start`, headers inspected live):
 |---|---|
 | XSS sinks (`dangerouslySetInnerHTML`, `innerHTML`, `eval`, `new Function`) | none |
 | Client-side secret storage (`localStorage`/`sessionStorage`/cookies) | none for keys; only theme, wallet selection and non-secret pending-transaction recovery data (signature/blockhash expiry) |
-| Server write endpoints | only `/api/rpc`: a rate-limited, 64 KB-capped JSON-RPC proxy. No cookies/auth; the upstream URL stays server-side. |
+| Server write endpoints | `/api/rpc` (rate-limited JSON-RPC proxy) and devnet-only `/api/devnet-faucet` (wallet-address proxy to the public pm-AMM test faucet). No cookies, auth or server keys. |
 | `NEXT_PUBLIC_*` exposure | only RPC URL, cluster, GitHub URL (all public by design) |
 | Secrets in the client bundle / source maps | none; no `.map` files shipped |
 | External links | all `target="_blank"` carry `rel="noreferrer"` |

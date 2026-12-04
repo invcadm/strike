@@ -21,10 +21,21 @@
 </p>
 
 > [!WARNING]
-> **Protocol not launched.** The web app and keeper target mainnet-beta, but the
-> Strike program is not deployed, keeper balances are zero and there are no live
-> markets. No legal/independent audit has been completed. This is not a live
-> real-money launch — see [`docs/mainnet.md`](docs/mainnet.md).
+> **Devnet demo. Test money, not insurance.** The live submission app and keeper
+> run on Solana devnet with open markets and real pm-AMM swaps. Mainnet tooling is
+> code-complete but not launched; no legal/independent audit has been completed.
+> See [`docs/mainnet.md`](docs/mainnet.md).
+
+## Try it in 2 minutes
+
+1. Open the live app: https://hackathon-production-c05175ae.up.railway.app
+2. Connect Phantom or Solflare on **Devnet**.
+3. Get free devnet SOL from https://faucet.solana.com if the wallet needs fees.
+4. Open the wallet menu → **Get 1,000 test USDC**.
+5. Open a live market, buy YES, then check `/portfolio`.
+6. Open a settled proof page and compare the Pyth buckets, median, verdict and pm-AMM result.
+
+No real money is involved. No private key is stored by the app.
 
 ## Why Strike
 
@@ -53,15 +64,15 @@ It also gives perp traders something useful: a daily **"SOL closes below $X"** m
 
 | | |
 |---|---|
-| Web app | [hackathon-production-c05175ae.up.railway.app](https://hackathon-production-c05175ae.up.railway.app) · mainnet-beta |
-| Strike program | [`7QuZhW…SqQaC`](https://solscan.io/account/7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC?cluster=devnet) · devnet only |
-| Keeper | Mainnet service online · 0 SOL / 0 USDC · no markets |
-| Collateral | Mainnet USDC configured |
-| Production gate | Program deploy, funding, key separation, audit and legal review remain open |
+| Web app | [hackathon-production-c05175ae.up.railway.app](https://hackathon-production-c05175ae.up.railway.app) · devnet |
+| Strike program | [`7QuZhW…SqQaC`](https://solscan.io/account/7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC?cluster=devnet) · devnet |
+| Keeper | Devnet service online · 2 open markets · 4 settled proofs |
+| Collateral | Devnet mUSDC · test money |
+| Mainnet | Tooling ready; not launched pending audit, legal and funding |
 
-The production app displays live Pyth prices but no Strike markets exist until the
-mainnet program deployment gate is complete. The devnet program still holds the
-historical test markets used by `/proof/<pm-market>`.
+The app is free to use: connect on devnet, claim test SOL from the Solana faucet,
+then use **Get 1,000 test USDC** in the wallet menu. Two live markets currently
+accept real pm-AMM swaps on devnet.
 
 ## Architecture
 
@@ -97,7 +108,7 @@ node keeper/dist/index.js run --series daily
 node scripts/verify-settlement.cjs
 ```
 
-**118 tests** — 9 Rust unit · 23 LiteSVM integration · 16 SDK · 34 keeper · 32 app · 4 settlement-verifier. CI runs the TypeScript suites, Rust unit tests, dependency audit and a secret scan. LiteSVM remains local-only.
+**122 tests** — 9 Rust unit · 23 LiteSVM integration · 16 SDK · 36 keeper · 34 app · 4 settlement-verifier. CI runs the TypeScript suites, Rust unit tests, dependency audit and a secret scan. LiteSVM remains local-only.
 
 ## Security
 

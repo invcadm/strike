@@ -13,7 +13,7 @@ Every settled market, with the on-chain evidence. Refresh with `node scripts/dev
 | Median | lower median of filled bucket prices, at `strike_expo` |
 | Verdict | rule outcome; pm-AMM `winning_side` must equal it |
 
-## Settled (audit: 3 passed, 0 failed)
+## Settled (audit: 4 passed, 0 failed — verified 2026-12-04)
 
 | Market | Window | Buckets | Median | Verdict | pm-AMM | Settled by |
 |---|---|---|---|---|---|---|
@@ -21,6 +21,8 @@ Every settled market, with the on-chain evidence. Refresh with `node scripts/dev
 | SOL<72.18 | 10:10–10:40 | 15/15 | $72.2922 | **NO** | resolved NO | keeper (`57cKX7EY…`) |
 | SOL<72.30 | 13:46–14:16 | 15/15 | $72.3628 | **NO** | resolved NO | **hosted keeper, unattended** (`4nSPwoYd…`) |
 | SOL<70.50 | 20:00–20:30 | 15/15 | $72.5968 | **NO** | resolved NO | **hosted keeper, unattended** (`2UtayUVD…`) |
+
+`node scripts/verify-settlement.cjs` on 2026-12-04: **4 passed, 0 failed** across all four settled markets (buckets, median, verdict, pm-AMM `winning_side`, Strike PDA authority).
 
 The last two are the important ones: the Railway keeper recorded 15 buckets and called `settle()` with no human in the loop — the daily market at 20:31:16 UTC, 31 minutes after its window opened. Its logs show the `observe` transactions then the `settle` transaction.
 
@@ -43,15 +45,16 @@ The last two are the important ones: the Railway keeper recorded 15 buckets and 
 | 2 | 2026-12-02 13:46–14:16 UTC | fast series, **hosted keeper, zero manual steps** | settled NO, verified |
 | 3 | 2026-12-02 20:00–20:30 UTC | **daily series, hosted keeper, zero manual steps** | settled NO, verified |
 
-**Blocked:** new series from 2026-12-03 onward. The keeper wallet holds 0.009 SOL and one series costs ~0.23 SOL (rent + fees); it logs `createSeries: skipping SOL, need ~0.230 SOL, have 0.009`. No faucet works headlessly any more (see `docs/devnet.md`).
+**Unblocked for submission:** 2026-12-04 the keeper was funded with devnet SOL from the Solana faucet. Two new daily markets (`SOL<65.50`, `SOL<66.00`, expire 2026-12-04 20:00 UTC) are open and seeded with 25 mUSDC each. Hosted keeper is live with market creation disabled so the demo stays stable. Reviewers can claim 1,000 test USDC from the wallet menu.
 
 ## Live daily series
 
 | Market | Trading ends | Window | pm-AMM market |
 |---|---|---|---|
-| SOL<70.50 | 2026-12-02 20:00 UTC | 20:00–20:30 (15 × 120s) | `ApN7Jj7LnTmnbW1MUGuLS1znujr1hMn7nrBAaPUJUJnU` |
+| SOL<65.50 | 2026-12-04 20:00 UTC | 20:00–20:30 (15 × 120s) | `SEpPWgT69RgyHvCkw2yMAvivCGeX67EwGYXJoxjaa1B` |
+| SOL<66.00 | 2026-12-04 20:00 UTC | 20:00–20:30 (15 × 120s) | `HfMFT4orccEqPphdiihWJjajbAGuMYMY8zoMXCjaKwjn` |
 
-Seeded 800 mUSDC (mUSDC-constrained; see the funding note in `docs/spikes.md`).
+Each is seeded with 25 mUSDC house liquidity.
 
 ## How to verify by hand
 

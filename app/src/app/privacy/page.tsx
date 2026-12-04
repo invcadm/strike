@@ -83,6 +83,10 @@ export default function PrivacyPage() {
             logs.
           </li>
           <li>
+            <strong>Devnet faucet.</strong> If you request test USDC, the app sends your public wallet
+            address to the public pm-AMM devnet faucet. No private key is sent.
+          </li>
+          <li>
             <strong>Wallet providers.</strong> Phantom, Solflare and other wallets operate under their own
             privacy policies. We never receive your seed phrase or private key.
           </li>

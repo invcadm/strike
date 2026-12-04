@@ -1,16 +1,18 @@
 # Submission copy
 
-Paste-ready answers. Last updated 2026-12-02.
+Paste-ready answers. Last updated 2026-12-04. Live submission build runs on devnet.
 
 ## Links
 
 - **Live app:** https://hackathon-production-c05175ae.up.railway.app
 - **Repo (MIT):** https://github.com/invincibleadm-stack/strike
-- **Pitch video:** _TODO_
-- **Technical video:** _TODO_
+- **Demo video script:** `docs/demo-script.md` (record against live devnet app)
+- **Pitch video:** record from the script; no paid assets required
 - **Program (devnet):** `7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC`
+- **Live market:** https://hackathon-production-c05175ae.up.railway.app/markets/HfMFT4orccEqPphdiihWJjajbAGuMYMY8zoMXCjaKwjn
 - **Proof page:** https://hackathon-production-c05175ae.up.railway.app/proof/FznLZmpHLMwcpqQtmRj9aYNXKdupd4AXugdRvbv2ZLpk
-- **Screenshots:** `docs/screenshots/` (home, markets, trade, proof, hedge, stats) — captured 2026-12-02 against the live app
+- **Faucet:** wallet menu → **Get 1,000 test USDC**; devnet SOL from https://faucet.solana.com
+- **Screenshots:** `docs/screenshots/` (home, markets, trade, proof, hedge, stats) — recaptured 2026-12-04 against the live devnet app
 - **Settled markets:** `docs/proofs.md`
 - **Metrics:** `docs/metrics.md`
 
@@ -41,7 +43,7 @@ pm-AMM markets are resolved by whoever created them. Strike replaces that with a
 
 **Built on.** pm-AMM (market engine, MIT), Pyth (price feeds, `PriceUpdateV2`), and pm-AMM's burner-wallet kit. Strike adds the settlement program, the keeper, the SDK, the app, 23 integration tests against the real pm-AMM and Metaplex binaries via LiteSVM, and an audit script that recomputes every verdict from on-chain data.
 
-**What's real / what isn't.** Devnet only, test USDC. Four markets created, all four settled by the keeper and all four verified by an independent script that recomputes each verdict from on-chain bucket data; two of them were settled by a hosted keeper with no manual steps at all. Currently no market is open: the keeper wallet is out of devnet SOL and one series costs ~0.23 SOL, so the 2026-12-03 series cannot be created until it is topped up. Liquidity is house money seeded by the keeper, not external LPs. A gated admin `fallback_settle` exists for windows that fail to collect enough observations (1-day delay, emits an event, marked in the UI). No audit; pm-AMM itself has a single upgrade authority. The hedge form takes manual position input; it does not read Jupiter Perps yet.
+**What's real / what isn't.** Devnet only, test USDC, no real money. Six markets exist: four are settled by the keeper and independently verified by a script that recomputes every verdict from on-chain bucket data; two are open with live pm-AMM odds and 25 mUSDC house liquidity each. The keeper runs on a free-tier devnet wallet, observes and settles automatically. Liquidity is house money, not external LPs. A gated admin `fallback_settle` exists for windows that fail to collect enough observations (delay, event, UI marker). No independent audit; pm-AMM has its own upgrade authority. The hedge form takes manual position input; it does not read Jupiter Perps yet. Mainnet is intentionally not launched because the project has no funding, audit or legal review.
 
 ## Bounty note (pm-AMM / PREDICT)
 
@@ -49,7 +51,7 @@ Strike is an independent resolver for pm-AMM. We treat `resolve_market` as the m
 
 ## Judging-criteria talking points
 
-- **Working app anyone can use:** burner wallet, auto-funded with 1,000 test mUSDC plus a SOL top-up; a first trade takes one click.
+- **Working app anyone can use:** non-custodial Phantom/Solflare connection; one-click **Get 1,000 test USDC** button on devnet; live markets need no setup from reviewers beyond devnet SOL for fees.
 - **Interesting use case:** hedging a perp liquidation level with a daily binary market, not another generic "will X happen" board.
 - **Real integration:** the market authority is a program; resolution is a CPI, verifiable on the proof page and by `scripts/verify-settlement.cjs`.
 - **Engineering depth:** 23 LiteSVM cases against devnet binaries, 9 Rust unit tests, exponential-backoff keeper, `--dry-run`, audit script, metrics script.

@@ -3,7 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  assertLedgerWritable,
+  assertPendingSeedLedgerWritable,
+  assertSpendLedgerWritable,
   clearPendingSeed,
   creditSeed,
   readPendingSeeds,
@@ -43,10 +44,21 @@ describe("durable keeper ledgers", () => {
     expect(readPendingSeeds(pending)).toEqual({});
   });
 
-  it("creates a writable ledger file at startup", () => {
+  it("creates schema-valid writable ledger files at startup", () => {
     const pending = file("pending.json");
-    assertLedgerWritable(pending);
+    const spend = file("spend.json");
+    assertPendingSeedLedgerWritable(pending);
+    assertSpendLedgerWritable(spend);
     expect(JSON.parse(fs.readFileSync(pending, "utf8"))).toEqual({});
+    expect(JSON.parse(fs.readFileSync(spend, "utf8"))).toEqual({ days: {} });
+    expect(spentOnDay(spend)).toBe(0);
+  });
+
+  it("migrates the empty spend ledger written by the old startup guard", () => {
+    const spend = file("spend.json");
+    fs.writeFileSync(spend, "{}");
+    assertSpendLedgerWritable(spend);
+    expect(JSON.parse(fs.readFileSync(spend, "utf8"))).toEqual({ days: {} });
   });
 
   it("fails closed on a corrupt ledger", () => {
