@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="base.css" />
+<title>Strike — technical</title>
+</head>
+<body>
+<div id="stage">
+
+  <div class="brand">
+    <svg viewBox="0 0 18 18" aria-hidden>
+      <path d="M1 13h16" stroke="currentColor" stroke-width="1.4" />
+      <path d="M9 1.5v15" stroke="currentColor" stroke-width="2.2" />
+    </svg>
+    <span>Strike</span>
+  </div>
+
+  <!-- 01 title -->
+  <section class="scene" data-in="0" data-out="6.5">
+    <p class="kicker" data-in="0">Technical walkthrough</p>
+    <h1 class="h1" style="margin-top:38px; font-size:96px">
+      <span style="display:block" data-in="0">Settlement,</span>
+      <span style="display:block" data-in="0.14">step by <span class="serif">step</span>.</span>
+    </h1>
+    <p class="mono muted" style="margin-top:56px; font-size:19px; letter-spacing:.08em" data-in="0.7">
+      Anchor 1.2.2 · Pyth PriceUpdateV2 · pm-AMM · Solana devnet
+    </p>
+  </section>
+
+  <!-- 02 architecture -->
+  <section class="scene" data-in="6.5" data-out="21.0">
+    <p class="kicker" data-in="6.7">Architecture</p>
+    <h2 class="h2" style="margin-top:26px" data-in="6.85">Four moving parts.</h2>
+
+    <div class="row" style="margin-top:64px; gap:0" data-in="7.5">
+      <div class="node"><div class="t">Next.js app</div><div class="s">builds transactions</div></div>
+      <div class="arrow" style="max-width:120px"></div>
+      <div class="node"><div class="t">/api/rpc</div><div class="s">allowlist · genesis check</div></div>
+      <div class="arrow" style="max-width:120px"></div>
+      <div class="node"><div class="t">Solana</div><div class="s">devnet</div></div>
+    </div>
+
+    <div class="row" style="margin-top:34px; gap:0" data-in="8.2">
+      <div class="node"><div class="t">Keeper</div><div class="s">create · seed · observe · settle</div></div>
+      <div class="arrow" style="max-width:120px"></div>
+      <div class="node"><div class="t">Strike program</div><div class="s">the market authority</div></div>
+      <div class="arrow" style="max-width:120px"></div>
+      <div class="node"><div class="t">pm-AMM</div><div class="s">market engine</div></div>
+    </div>
+
+    <div class="row" style="margin-top:34px; gap:0" data-in="8.9">
+      <div class="node" style="min-width:340px"><div class="t">Pyth feeds</div><div class="s">fully verified PriceUpdateV2</div></div>
+      <div class="arrow" style="max-width:120px"></div>
+      <div class="node" style="min-width:340px"><div class="t">Strike program</div><div class="s">records one update per bucket</div></div>
+    </div>
+
+    <p class="body" style="margin-top:48px; font-size:20px" data-in="9.6">
+      No server key. The app builds, the wallet signs, the program decides.
+    </p>
+  </section>
+
+  <!-- 03 create -->
+  <section class="scene" data-in="21.0" data-out="37.0">
+    <p class="kicker" data-in="21.2">01 · create</p>
+    <h2 class="h2" style="margin-top:26px" data-in="21.35">The program becomes the authority.</h2>
+
+    <div class="code-box" style="margin-top:52px" data-in="21.9">
+      <div class="code-head"><span>keeper → strike</span><span>rust · anchor</span></div>
+      <pre class="code"><span class="tok-f">create_strike_market</span>(feed_id, strike, direction, end_ts)
+
+  <span class="tok-c">// strike signs as its own PDA</span>
+  → CPI pm_amm::<span class="tok-f">initialize_market</span>(
+      payer   = keeper,
+      market  = pm_market,
+      authority = strike_pda,
+    )
+
+  <span class="tok-c">// the result</span>
+  market.authority == 7QuZhWuq…SqQaC</pre>
+    </div>
+
+    <div class="grid-3" style="margin-top:44px">
+      <div data-in="23.0">
+        <p class="kicker">Config</p>
+        <p class="body" style="font-size:19px; margin-top:8px">bucket 120s · count 15 · min fill 12</p>
+      </div>
+      <div data-in="23.3">
+        <p class="kicker">Confidence</p>
+        <p class="body" style="font-size:19px; margin-top:8px">max 50 bps of price</p>
+      </div>
+      <div data-in="23.6">
+        <p class="kicker">Immutability</p>
+        <p class="body" style="font-size:19px; margin-top:8px">copied at creation, fixed after</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 observe -->
+  <section class="scene" data-in="37.0" data-out="55.0">
+    <div class="spread">
+      <div>
+        <p class="kicker" data-in="37.2">02 · observe</p>
+        <h2 class="h2" style="margin-top:26px" data-in="37.35">15 buckets. Earliest wins.</h2>
+      </div>
+      <p class="mono muted" style="font-size:16px; letter-spacing:.1em" data-in="37.8">30-minute window</p>
+    </div>
+
+    <div class="buckets" style="margin-top:52px" data-in="38.2">
+      <div class="bucket" data-cell="38.5"><i></i></div>
+      <div class="bucket" data-cell="38.7"><i></i></div>
+      <div class="bucket" data-cell="38.9"><i></i></div>
+      <div class="bucket" data-cell="39.1"><i></i></div>
+      <div class="bucket" data-cell="39.3"><i></i></div>
+      <div class="bucket" data-cell="39.5"><i></i></div>
+      <div class="bucket" data-cell="39.7"><i></i></div>
+      <div class="bucket median" data-cell="39.9"><i></i></div>
+      <div class="bucket" data-cell="40.1"><i></i></div>
+      <div class="bucket" data-cell="40.3"><i></i></div>
+      <div class="bucket" data-cell="40.5"><i></i></div>
+      <div class="bucket" data-cell="40.7"><i></i></div>
+      <div class="bucket" data-cell="40.9"><i></i></div>
+      <div class="bucket" data-cell="41.1"><i></i></div>
+      <div class="bucket" data-cell="41.3"><i></i></div>
+    </div>
+
+    <div class="grid-2" style="margin-top:52px; grid-template-columns: 1fr 1fr; gap:80px">
+      <div>
+        <p class="kicker" data-in="42.0">Checks on every update</p>
+        <ul class="body" style="font-size:19px; margin-top:14px; list-style:none; line-height:2.0" data-in="42.2">
+          <li>— account owned by the Pyth receiver</li>
+          <li>— full verification, not partial</li>
+          <li>— feed id matches the market</li>
+          <li>— publish time inside the bucket</li>
+          <li>— confidence within the cap</li>
+        </ul>
+      </div>
+      <div>
+        <p class="kicker" data-in="42.6">Canonical rule</p>
+        <p class="body" style="font-size:20px; margin-top:14px; line-height:1.7" data-in="42.8">
+          A later update can replace an earlier one only if its
+          <span style="color:var(--ink)">publish time is earlier</span>.
+          Any wallet can submit; the result is identical.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 settle -->
+  <section class="scene dark" data-in="55.0" data-out="71.0">
+    <p class="kicker" data-in="55.2">03 · settle</p>
+    <h2 class="h2" style="margin-top:26px" data-in="55.35">Median in, verdict out.</h2>
+
+    <div class="code-box" style="margin-top:48px" data-in="55.9">
+      <div class="code-head"><span>programs/strike · settle</span><span>rust</span></div>
+      <pre class="code"><span class="tok-k">let</span> median = <span class="tok-f">lower_median</span>(&amp;prices, &amp;filled_mask);
+
+<span class="tok-k">let</span> yes = <span class="tok-k">match</span> direction {
+    Below =&gt; median &lt; strike,
+    Above =&gt; median &gt; strike,
+};
+
+<span class="tok-k">if</span> filled &gt;= min_filled &amp;&amp; now &gt;= window_end + grace {
+    pm_amm::<span class="tok-f">resolve_market</span>(market, yes);
+}</pre>
+    </div>
+
+    <div class="grid-3" style="margin-top:42px">
+      <div data-in="57.4">
+        <p class="kicker">Gate</p>
+        <p class="body" style="font-size:19px; margin-top:8px">12 of 15 buckets, after a 60s grace</p>
+      </div>
+      <div data-in="57.7">
+        <p class="kicker">Caller</p>
+        <p class="body" style="font-size:19px; margin-top:8px">anyone — the result cannot vary</p>
+      </div>
+      <div data-in="58.0">
+        <p class="kicker">Ties</p>
+        <p class="body" style="font-size:19px; margin-top:8px">settle NO, stated up front</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 verify -->
+  <section class="scene" data-in="71.0" data-out="83.0">
+    <p class="kicker" data-in="71.2">04 · verify</p>
+    <h2 class="h2" style="margin-top:26px" data-in="71.35">Recompute it yourself.</h2>
+
+    <div class="code-box" style="margin-top:46px" data-in="71.9">
+      <div class="code-head"><span>scripts/verify-settlement.cjs</span><span>devnet</span></div>
+      <pre class="code">PASS &lt;72.2500  buckets 15/15  median 72.2922  side NO
+PASS &lt;72.3000  buckets 15/15  median 72.3628  side NO
+PASS &lt;72.1800  buckets 15/15  median 72.2922  side NO
+PASS &lt;70.5000  buckets 15/15  median 72.5968  side NO
+
+4 passed, 0 failed</pre>
+    </div>
+
+    <p class="body" style="margin-top:44px; font-size:21px" data-in="73.6">
+      Reads the StrikeMarket accounts, recomputes the median from the stored buckets,
+      and compares it with pm-AMM&apos;s own <span class="mono" style="font-size:19px">winning_side</span>.
+    </p>
+  </section>
+
+  <!-- 07 tests -->
+  <section class="scene" data-in="83.0" data-out="92.0">
+    <div class="spread">
+      <div>
+        <p class="kicker" data-in="83.2">Engineering</p>
+        <h2 class="h2" style="margin-top:26px" data-in="83.35">126 tests, all green.</h2>
+      </div>
+      <p class="mono muted" style="font-size:16px; letter-spacing:.1em" data-in="83.8">GitHub Actions · every push</p>
+    </div>
+
+    <table class="t" style="margin-top:46px" data-in="84.2">
+      <thead><tr><th>Suite</th><th>Count</th><th>Covers</th></tr></thead>
+      <tbody>
+        <tr><td>Rust unit</td><td class="mono">9</td><td class="muted">median, buckets, confidence, exponents</td></tr>
+        <tr><td>LiteSVM</td><td class="mono">23</td><td class="muted">real pm-AMM and Metaplex binaries</td></tr>
+        <tr><td>SDK</td><td class="mono">16</td><td class="muted">ladder, PDAs, PriceUpdateV2 decoding</td></tr>
+        <tr><td>Keeper</td><td class="mono">40</td><td class="muted">ledgers, recovery, cluster guards</td></tr>
+        <tr><td>App</td><td class="mono">34</td><td class="muted">quotes, market views, pending txs</td></tr>
+        <tr><td>Verifier</td><td class="mono">4</td><td class="muted">every settled market, from chain</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 08 end -->
+  <section class="scene" data-in="92.0" data-out="97.0">
+    <div class="row" style="gap:14px" data-in="92.2">
+      <svg width="30" height="30" viewBox="0 0 18 18" aria-hidden>
+        <path d="M1 13h16" stroke="currentColor" stroke-width="1.4" />
+        <path d="M9 1.5v15" stroke="currentColor" stroke-width="2.2" />
+      </svg>
+      <span style="font-family:SG; font-size:34px; font-weight:600; letter-spacing:-0.03em">Strike</span>
+    </div>
+    <h2 class="h2" style="margin-top:44px; font-size:60px" data-in="92.5">Every input is on-chain.</h2>
+    <div class="rule" style="margin:48px 0 26px; max-width:760px" data-in="93.1" data-anim="draw"></div>
+    <p class="mono" style="font-size:24px" data-in="93.3">strike-finance.vercel.app</p>
+    <p class="mono caption" style="font-size:17px; margin-top:10px; letter-spacing:.06em" data-in="93.5">
+      github.com/invincibleadm-stack/strike · 7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC
+    </p>
+  </section>
+
+  <div class="chrome">
+    <span class="idx">01 / 08</span>
+    <span class="dash"></span>
+    <span>strike-finance.vercel.app</span>
+    <span class="dash"></span>
+    <span class="track"><span class="bar"><i></i></span></span>
+  </div>
+
+</div>
+<script src="engine.js"></script>
+</body>
+</html>

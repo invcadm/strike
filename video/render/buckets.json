@@ -1,0 +1,104 @@
+{
+  "market": "AUG4K3FbYQYuX9Wn2gEP3J7qFsDCirZqmbqd2BdTRG3j",
+  "name": "FznLZmpHLMwcpqQtmRj9aYNXKdupd4AXugdRvbv2ZLpk",
+  "strike": 72.25,
+  "direction": "<",
+  "buckets": 15,
+  "bucketSecs": 120,
+  "filled": 15,
+  "minFilled": 12,
+  "median": 72.2922,
+  "verdict": "NO",
+  "rows": [
+    {
+      "i": 0,
+      "filled": true,
+      "price": 72.2922,
+      "offset": 22
+    },
+    {
+      "i": 1,
+      "filled": true,
+      "price": 72.3356,
+      "offset": 31
+    },
+    {
+      "i": 2,
+      "filled": true,
+      "price": 72.3784,
+      "offset": 7
+    },
+    {
+      "i": 3,
+      "filled": true,
+      "price": 72.3684,
+      "offset": 15
+    },
+    {
+      "i": 4,
+      "filled": true,
+      "price": 72.294,
+      "offset": 26
+    },
+    {
+      "i": 5,
+      "filled": true,
+      "price": 72.3324,
+      "offset": 31
+    },
+    {
+      "i": 6,
+      "filled": true,
+      "price": 72.2835,
+      "offset": 8
+    },
+    {
+      "i": 7,
+      "filled": true,
+      "price": 72.2546,
+      "offset": 16
+    },
+    {
+      "i": 8,
+      "filled": true,
+      "price": 72.3199,
+      "offset": 26
+    },
+    {
+      "i": 9,
+      "filled": true,
+      "price": 72.3213,
+      "offset": 4
+    },
+    {
+      "i": 10,
+      "filled": true,
+      "price": 72.2685,
+      "offset": 13
+    },
+    {
+      "i": 11,
+      "filled": true,
+      "price": 72.258,
+      "offset": 26
+    },
+    {
+      "i": 12,
+      "filled": true,
+      "price": 72.2853,
+      "offset": 1
+    },
+    {
+      "i": 13,
+      "filled": true,
+      "price": 72.2386,
+      "offset": 6
+    },
+    {
+      "i": 14,
+      "filled": true,
+      "price": 72.1931,
+      "offset": 13
+    }
+  ]
+}

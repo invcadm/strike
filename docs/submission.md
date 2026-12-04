@@ -6,6 +6,9 @@ Paste-ready answers. Last updated 2026-12-04. Live submission build runs on devn
 
 - **Live app:** https://strike-finance.vercel.app
 - **Repo (MIT):** https://github.com/invincibleadm-stack/strike
+- **Pitch video:** `video/out/strike-pitch.mp4` (1:02) — upload to YouTube, then paste the link here
+- **Technical video:** `video/out/strike-technical.mp4` (1:37) — upload to YouTube, then paste the link here
+- **Video pack:** [`video/youtube.md`](../video/youtube.md) — titles, descriptions, chapters, tags, visibility
 - **Long description (formatted):** [`docs/project-description.md`](project-description.md) — the full write-up with diagrams, evidence tables and the honest-limits section
 - **Demo video script:** `docs/demo-script.md` (record against live devnet app)
 - **Pitch video:** record from the script; no paid assets required

@@ -6,6 +6,8 @@
 
 **Network:** Solana devnet. Test mUSDC only. No real money.
 
+**Pitch video:** `video/out/strike-pitch.mp4` (1:02) · **Technical video:** `video/out/strike-technical.mp4` (1:37) — YouTube links to be pasted after upload; metadata is in `video/youtube.md`.
+
 **Program:** `7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC` (devnet)
 
 ## What to try
