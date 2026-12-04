@@ -1,6 +1,6 @@
 # Strike submission
 
-**Live demo:** https://hackathon-production-c05175ae.up.railway.app
+**Live demo:** https://strike-finance.vercel.app
 
 **Code:** https://github.com/invincibleadm-stack/strike
 

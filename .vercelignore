@@ -1,0 +1,18 @@
+# Vercel CLI upload filter. The app build needs the workspace manifests,
+# packages/strike-sdk and app/; everything below is local toolchain output.
+node_modules
+**/node_modules
+.next
+**/.next
+target
+.anchor
+test-ledger
+keys
+coverage
+**/dist
+*.log
+**/*.log
+.git
+.env
+.env.*
+!.env.example

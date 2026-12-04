@@ -28,7 +28,7 @@
 
 ## Try it in 2 minutes
 
-1. Open the live app: https://hackathon-production-c05175ae.up.railway.app
+1. Open the live app: https://strike-finance.vercel.app
 2. Connect Phantom or Solflare on **Devnet**.
 3. Get free devnet SOL from https://faucet.solana.com if the wallet needs fees.
 4. Open the wallet menu → **Get 1,000 test USDC**.
@@ -64,7 +64,7 @@ It also gives perp traders something useful: a daily **"SOL closes below $X"** m
 
 | | |
 |---|---|
-| Web app | [hackathon-production-c05175ae.up.railway.app](https://hackathon-production-c05175ae.up.railway.app) · devnet |
+| Web app | [strike-finance.vercel.app](https://strike-finance.vercel.app) · devnet |
 | Strike program | [`7QuZhW…SqQaC`](https://solscan.io/account/7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC?cluster=devnet) · devnet |
 | Keeper | Devnet service online · 2 open markets · 4 settled proofs |
 | Collateral | Devnet mUSDC · test money |

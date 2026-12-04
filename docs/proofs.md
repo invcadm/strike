@@ -26,7 +26,7 @@ Every settled market, with the on-chain evidence. Refresh with `node scripts/dev
 
 The last two are the important ones: the Railway keeper recorded 15 buckets and called `settle()` with no human in the loop — the daily market at 20:31:16 UTC, 31 minutes after its window opened. Its logs show the `observe` transactions then the `settle` transaction.
 
-- Proof page: `https://hackathon-production-c05175ae.up.railway.app/proof/FznLZmpHLMwcpqQtmRj9aYNXKdupd4AXugdRvbv2ZLpk`
+- Proof page: `https://strike-finance.vercel.app/proof/FznLZmpHLMwcpqQtmRj9aYNXKdupd4AXugdRvbv2ZLpk`
 - StrikeMarket addresses: `AUG4K3Fb…`, `FLp4aD9L…`, `B3CKJmmp…`
 
 ## Real trade through the UI

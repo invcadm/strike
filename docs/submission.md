@@ -4,13 +4,13 @@ Paste-ready answers. Last updated 2026-12-04. Live submission build runs on devn
 
 ## Links
 
-- **Live app:** https://hackathon-production-c05175ae.up.railway.app
+- **Live app:** https://strike-finance.vercel.app
 - **Repo (MIT):** https://github.com/invincibleadm-stack/strike
 - **Demo video script:** `docs/demo-script.md` (record against live devnet app)
 - **Pitch video:** record from the script; no paid assets required
 - **Program (devnet):** `7QuZhWuq8vzLV1CwJqVBMGFE1GoCLRDjwTSKEomSqQaC`
-- **Live market:** https://hackathon-production-c05175ae.up.railway.app/markets/HfMFT4orccEqPphdiihWJjajbAGuMYMY8zoMXCjaKwjn
-- **Proof page:** https://hackathon-production-c05175ae.up.railway.app/proof/FznLZmpHLMwcpqQtmRj9aYNXKdupd4AXugdRvbv2ZLpk
+- **Live market:** https://strike-finance.vercel.app/markets/HfMFT4orccEqPphdiihWJjajbAGuMYMY8zoMXCjaKwjn
+- **Proof page:** https://strike-finance.vercel.app/proof/FznLZmpHLMwcpqQtmRj9aYNXKdupd4AXugdRvbv2ZLpk
 - **Faucet:** wallet menu → **Get 1,000 test USDC**; devnet SOL from https://faucet.solana.com
 - **Screenshots:** `docs/screenshots/` (home, markets, trade, proof, hedge, stats) — recaptured 2026-12-04 against the live devnet app
 - **Settled markets:** `docs/proofs.md`

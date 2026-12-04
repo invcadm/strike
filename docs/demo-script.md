@@ -1,6 +1,6 @@
 # 2-minute demo script
 
-Live app: https://hackathon-production-c05175ae.up.railway.app
+Live app: https://strike-finance.vercel.app
 
 ## Before recording
 
