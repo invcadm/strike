@@ -23,7 +23,7 @@ Show: home page and live SOL price.
 
 Open `/markets`.
 
-"These are real pm-AMM markets on devnet. The market authority is the Strike PDA, not a wallet. Two daily markets are open; four earlier markets are settled and each links to proof."
+"These are real pm-AMM markets on devnet. The market authority is the Strike PDA, not a wallet. Four daily markets are open; four earlier markets are settled and each links to proof."
 
 ## 0:40–1:05 — get funds and trade
 
@@ -49,7 +49,7 @@ Open the settled proof page.
 
 Mention `/stats`:
 
-"Six markets created, four settled, bucket fill quality and creator fees are computed from chain."
+"Eight markets created, four settled, bucket fill quality and creator fees are computed from chain."
 
 ## 1:45–2:00 — engineering and honesty
 
