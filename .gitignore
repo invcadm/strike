@@ -28,3 +28,14 @@ keys/
 Thumbs.db
 
 .vercel/
+
+# Local only: hackathon submission material and the video project.
+/SUBMISSION.md
+/docs/submission.md
+/docs/pitch.md
+/docs/project-description.md
+/docs/demo-script.md
+/docs/screenshots/
+/docs/outreach/
+/video/
+/scripts/dump-buckets.cjs

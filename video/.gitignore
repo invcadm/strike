@@ -1,7 +1,0 @@
-# Generated media is reproducible, not committed.
-node_modules/
-frames/
-audio/
-qa/
-out/
-*.cues.json

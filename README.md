@@ -21,7 +21,7 @@
 </p>
 
 > [!WARNING]
-> **Devnet demo. Test money, not insurance.** The live submission app and keeper
+> **Devnet only. Test money, not insurance.** The live app and keeper
 > run on Solana devnet with open markets and real pm-AMM swaps. Mainnet tooling is
 > code-complete but not launched; no legal/independent audit has been completed.
 > See [`docs/mainnet.md`](docs/mainnet.md).
