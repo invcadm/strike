@@ -166,7 +166,7 @@ export function Segmented<T extends string>({
             aria-checked={value === o.value}
             disabled={disabled || o.disabled}
             onClick={() => onChange(o.value)}
-            className={`px-3 py-2 text-[13px] transition-colors disabled:cursor-not-allowed ${
+            className={`min-h-[40px] px-3 py-2.5 text-[13px] transition-colors disabled:cursor-not-allowed ${
               i > 0 ? "border-l border-line" : ""
             } ${
               value === o.value ? "bg-fg text-contrast" : "text-muted hover:text-fg"

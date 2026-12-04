@@ -69,8 +69,10 @@ export default function HedgePage() {
         strike. It does not track mid-day wicks.
       </PageHead>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_400px] lg:gap-12">
-        <div className="space-y-10">
+      <div className="grid gap-10 lg:grid-cols-[1fr_400px] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-10">
+        {/* Mobile order: inputs → quote → strikes → copy. On lg the quote is the
+            right column spanning both rows. */}
+        <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1">
           <section className="border-t border-line pt-6">
             <div className="grid gap-5 sm:grid-cols-2">
               <Segmented
@@ -104,22 +106,24 @@ export default function HedgePage() {
 
             <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-line pt-5">
               <div>
-                <dt className="eyebrow">SOL now</dt>
+                <dt className="eyebrow whitespace-nowrap">SOL now</dt>
                 <dd className="num mt-1.5 text-[15px]">{usd(spot)}</dd>
               </div>
               <div>
-                <dt className="eyebrow">Liq. distance</dt>
+                <dt className="eyebrow whitespace-nowrap">Liq. gap</dt>
                 <dd className={`num mt-1.5 text-[15px] ${liqDist != null && liqDist < 0 ? "text-bad" : ""}`}>
                   {liqDist != null ? pct(liqDist) : "—"}
                 </dd>
               </div>
               <div>
-                <dt className="eyebrow">Leverage</dt>
+                <dt className="eyebrow whitespace-nowrap">Leverage</dt>
                 <dd className="num mt-1.5 text-[15px]">{leverage ? `${leverage.toFixed(1)}×` : "—"}</dd>
               </div>
             </dl>
           </section>
+        </div>
 
+        <div className="order-3 min-w-0 space-y-10 lg:col-start-1 lg:row-start-2">
           <section>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <Eyebrow>Open SOL strikes · pays if close is below</Eyebrow>
@@ -178,7 +182,7 @@ export default function HedgePage() {
           </section>
         </div>
 
-        <Sheet className="h-fit p-5 lg:sticky lg:top-24">
+        <Sheet className="order-2 h-fit min-w-0 p-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <div className="flex items-center justify-between gap-3">
             <Eyebrow>Your hedge</Eyebrow>
             {selected ? <QuoteAge ageMs={live.ageMs} stale={live.stale} /> : null}

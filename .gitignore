@@ -39,3 +39,6 @@ Thumbs.db
 /docs/outreach/
 /video/
 /scripts/dump-buckets.cjs
+
+# local screenshot/QA output
+/qa/
