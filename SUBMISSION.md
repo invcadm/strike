@@ -35,7 +35,7 @@ On top of that engine:
 - Anchor 1.2.2 program with explicit settlement, confidence, timing and authority checks.
 - TypeScript SDK shared by app and keeper.
 - Keeper: creation, liquidity seeding, observation, settlement, monitoring, durable spend/deposit ledgers, authenticated historical backfill path.
-- 122 tests: 9 Rust, 23 LiteSVM against real pm-AMM/Metaplex binaries, 16 SDK, 36 keeper, 34 app, 4 settlement verifier.
+- 126 tests: 9 Rust, 23 LiteSVM against real pm-AMM/Metaplex binaries, 16 SDK, 40 keeper, 34 app, 4 settlement verifier.
 - Non-custodial wallet adapter. No server key custody. Hardened same-origin RPC proxy with method allowlist, caps, Redis rate limits and genesis verification.
 
 ## Honest limits
